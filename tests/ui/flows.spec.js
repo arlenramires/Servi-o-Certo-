@@ -778,6 +778,11 @@ test('incoming messages show an unread count that clears when conversation opens
   await expect(card.locator('.unread-count')).toHaveCount(0);
   expect(await page.evaluate(()=>window.testState.messageReads)).toEqual([expect.objectContaining({request_id:'unread-service',user_id:'10000000-0000-4000-8000-000000000001'})]);
 });
+test('client double action opens one conversation and marks it read once',async({page})=>{
+  await login(page);await page.evaluate(()=>{const request={id:'open-once-service',client_id:'10000000-0000-4000-8000-000000000001',provider_id:'provider-id',profession:'Eletricista',description:'Serviço com conversa aberta uma única vez',status:'aceito',city:'Manaus',state:'AM',created_at:new Date().toISOString()};window.testState.requests.push(request);window.testState.messages.push({id:'open-once-message',request_id:request.id,sender_id:'provider-id',body:'Mensagem carregada em uma única abertura',created_at:new Date().toISOString()});});await page.locator('#refresh').click();
+  await page.evaluate(()=>{let release;window.testState.delayMarkConversationRead=new Promise(resolve=>{release=resolve;});window.releaseMarkConversationRead=release;const button=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Abrir conversa');button.dispatchEvent(new Event('click'));button.dispatchEvent(new Event('click'));});const button=page.getByRole('button',{name:'Abrir conversa'});await expect(button).toBeDisabled();await expect(page.locator('#conversation')).toBeHidden();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);expect(await page.evaluate(()=>window.testState.messageReads)).toHaveLength(0);
+  await page.evaluate(()=>window.releaseMarkConversationRead());await expect(button).toBeEnabled();await expect(page.locator('#conversation')).toBeVisible();await expect(page.locator('#messages')).toContainText('Mensagem carregada em uma única abertura');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);expect(await page.evaluate(()=>window.testState.messageReads)).toHaveLength(1);
+});
 test('client filters services with unread messages and refreshes the count after reading',async({page})=>{
   await login(page);
   await page.evaluate(()=>{

@@ -552,7 +552,7 @@ async function refresh(ticket=generation) {
       card.append(repeat);
     }
     if(['aceito','em_andamento','concluido'].includes(r.status)) {
-      const button=text('button','Abrir conversa','secondary');button.onclick=()=>busy('refresh',()=>openConversation(r));card.append(button);
+      const button=text('button','Abrir conversa','secondary');button.onclick=()=>{if(button.disabled)return;button.disabled=true;busy('refresh',()=>openConversation(r)).finally(()=>{button.disabled=false;});};card.append(button);
     }
     el('requests').append(card);
   }
