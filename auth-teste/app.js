@@ -603,9 +603,11 @@ async function openConversation(request) {
   conversationLoads.add(request.id);
   try {
     const ticket=generation, conversationTicket=++conversationGeneration;
-    if(selected?.id!==request.id)for(const id of ['message','quoteAmount','quoteDescription'])el(id).value='';
-    el('conversation').hidden=true;
-    el('inspectionSection').hidden=true;
+    if(selected?.id!==request.id){
+      for(const id of ['message','quoteAmount','quoteDescription'])el(id).value='';
+      el('conversation').hidden=true;
+      el('inspectionSection').hidden=true;
+    }
     check(await api.rpc('mark_conversation_read',{p_request_id:request.id}));
     document.querySelector(`[data-request="${CSS.escape(request.id)}"] .unread-count`)?.remove();
     const results=await Promise.all([
