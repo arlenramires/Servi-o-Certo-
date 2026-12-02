@@ -332,6 +332,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 293. [Bloqueio de alteração duplicada da quantidade](ENTREGA-2026-12-02-BLOQUEIO-ALTERACAO-DUPLICADA-QUANTIDADE.md). Enquanto a área autenticada altera quantos serviços exibir por etapa, um segundo evento é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o seletor permanece indisponível, a lista confirmada fica preservada durante a espera e passa para a quantidade escolhida após a resposta, sem alterar dados ou permissões.
 
+294. [Bloqueio de troca duplicada do filtro](ENTREGA-2026-12-02-BLOQUEIO-TROCA-DUPLICADA-FILTRO.md). Enquanto a área autenticada troca a categoria de serviços exibida, um segundo evento é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o seletor permanece indisponível, a lista confirmada fica preservada durante a espera e passa para a categoria escolhida após a resposta, sem alterar dados ou permissões.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
