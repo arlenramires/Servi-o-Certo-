@@ -869,7 +869,7 @@ el('refresh').onclick=()=>{if(el('refresh').disabled)return;busy('refresh',()=>r
 el('requestFilter').onchange=()=>{requestDisplayLimit=requestPageSize;busy('refresh',()=>refresh());};
 el('requestSort').onchange=()=>{requestDisplayLimit=requestPageSize;busy('refresh',()=>refresh());};
 el('requestPageSize').onchange=()=>{requestPageSize=Number(el('requestPageSize').value);requestDisplayLimit=requestPageSize;busy('refresh',()=>refresh());};
-el('requestSearchForm').onsubmit=event=>{event.preventDefault();clearLinkedRequest();requestDisplayLimit=requestPageSize;busy('searchRequests',()=>refresh());};
+el('requestSearchForm').onsubmit=event=>{event.preventDefault();if(el('searchRequests').disabled)return;clearLinkedRequest();requestDisplayLimit=requestPageSize;busy('searchRequests',()=>refresh());};
 el('cancelLinkedRequest').onclick=()=>{clearLinkedRequest();el('requestSearch').value='';authView();message('Abertura pelo link cancelada. Entre para acessar seus serviços normalmente.');};
 el('clearRequestSearch').onclick=()=>{clearLinkedRequest();el('requestSearch').value='';requestDisplayLimit=requestPageSize;busy('clearRequestSearch',()=>refresh());};
 el('clearRequestFilters').onclick=()=>{
