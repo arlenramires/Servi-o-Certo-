@@ -876,7 +876,7 @@ el('clearRequestFilters').onclick=()=>{
   if(el('clearRequestFilters').disabled)return;
   clearLinkedRequest();el('requestSearch').value='';el('requestFilter').value='all';el('requestSort').value='recent';requestDisplayLimit=requestPageSize;busy('clearRequestFilters',()=>refresh());
 };
-el('requestMore').onclick=()=>{requestDisplayLimit+=requestPageSize;busy('requestMore',()=>refresh());};
+el('requestMore').onclick=()=>{if(el('requestMore').disabled)return;requestDisplayLimit+=requestPageSize;busy('requestMore',()=>refresh());};
 el('requestCollapse').onclick=()=>{requestDisplayLimit=requestPageSize;busy('requestCollapse',()=>refresh());};
 el('copyRequestCodes').onclick=async()=>{
   const button=el('copyRequestCodes');button.disabled=true;
