@@ -867,7 +867,7 @@ el('available').onchange=()=>{if(el('available').disabled)return;busy('available
 });};
 el('refresh').onclick=()=>{if(el('refresh').disabled)return;busy('refresh',()=>refresh());};
 el('requestFilter').onchange=()=>{if(el('requestFilter').disabled)return;requestDisplayLimit=requestPageSize;busy('requestFilter',()=>refresh());};
-el('requestSort').onchange=()=>{requestDisplayLimit=requestPageSize;busy('refresh',()=>refresh());};
+el('requestSort').onchange=()=>{if(el('requestSort').disabled)return;requestDisplayLimit=requestPageSize;busy('requestSort',()=>refresh());};
 el('requestPageSize').onchange=()=>{if(el('requestPageSize').disabled)return;requestPageSize=Number(el('requestPageSize').value);requestDisplayLimit=requestPageSize;busy('requestPageSize',()=>refresh());};
 el('requestSearchForm').onsubmit=event=>{event.preventDefault();if(el('searchRequests').disabled)return;clearLinkedRequest();requestDisplayLimit=requestPageSize;busy('searchRequests',()=>refresh());};
 el('cancelLinkedRequest').onclick=()=>{clearLinkedRequest();el('requestSearch').value='';authView();message('Abertura pelo link cancelada. Entre para acessar seus serviços normalmente.');};
