@@ -18,6 +18,7 @@ let linkedRequestId = invalidLinkedRequest ? '' : normalizedLinkedRequest;
 if(invalidLinkedRequest){const url=new URL(location.href);url.searchParams.delete('servico');history.replaceState(null,'',url.pathname+url.search+url.hash);}
 let linkedRequestNeedsFocus = Boolean(linkedRequestId);
 let user = null, profile = null, generation = 0, selected = null, conversationGeneration = 0, requestPageSize = 10, requestDisplayLimit = 10, exportableRequests = [], exportableUnread = new Map(), providerApplications = [], providerApplicationsAvailable = false;
+const conversationLoads = new Set();
 let pendingConfirmationEmail = '';
 let resetRequestBlockedMessage = '';
 const resetRequestBlockedEmails = new Map();
@@ -552,7 +553,7 @@ async function refresh(ticket=generation) {
       card.append(repeat);
     }
     if(['aceito','em_andamento','concluido'].includes(r.status)) {
-      const button=text('button','Abrir conversa','secondary');button.onclick=()=>{if(button.disabled)return;button.disabled=true;busy('refresh',()=>openConversation(r)).finally(()=>{button.disabled=false;});};card.append(button);
+      const button=text('button','Abrir conversa','secondary');button.onclick=()=>{if(button.disabled||el('refresh').disabled)return;button.disabled=true;busy('refresh',()=>openConversation(r)).finally(()=>{button.disabled=false;});};card.append(button);
     }
     el('requests').append(card);
   }
@@ -598,30 +599,34 @@ async function refresh(ticket=generation) {
   if(selected){const current=requests.find(r=>r.id===selected.id);if(current)await openConversation(current);}
 }
 async function openConversation(request) {
-  const ticket=generation, conversationTicket=++conversationGeneration;
-  if(selected?.id!==request.id)for(const id of ['message','quoteAmount','quoteDescription'])el(id).value='';
-  el('conversation').hidden=true;
-  el('inspectionSection').hidden=true;
-  check(await api.rpc('mark_conversation_read',{p_request_id:request.id}));
-  document.querySelector(`[data-request="${CSS.escape(request.id)}"] .unread-count`)?.remove();
-  const results=await Promise.all([
-    api.from('service_messages').select('id,sender_id,body,created_at').eq('request_id',request.id).order('created_at',{ascending:true}).limit(200),
-    api.from('service_quotes').select('id,request_id,provider_id,amount_cents,description,status,created_at').eq('request_id',request.id).order('created_at',{ascending:false}).limit(100),
-    api.from('service_quote_decisions').select('quote_id,decision,created_at').eq('request_id',request.id).order('created_at',{ascending:false}).limit(200)
-  ]);
-  if(ticket!==generation||conversationTicket!==conversationGeneration)return;
-  const [messages,quotes,decisions]=results.map(r=>check(r)||[]);
-  selected=request;el('conversation').hidden=false;el('selectedRequest').textContent=request.profession+' · '+request.id;
-  el('messages').replaceChildren();
-  if(!messages.length)el('messages').append(text('p','Inicie a conversa sobre o serviço.'));
-  for(const m of messages) { const item=text('article','','chat-message');item.append(text('small',m.sender_id===user.id?'Você':'Outra parte'),text('p',m.body));el('messages').append(item); }
-  renderQuotes(request,quotes,decisions);
-  await inspections.load(request,quotes.length>0);
-  const acceptedDecision=decisions.find(d=>d.decision==='aceita');
-  await contracts.load(request,quotes.find(q=>q.id===acceptedDecision?.quote_id)||null);
-  await execution.load(request);
-  await extras.load(request);
-  await disputes.load(request);
+  if(conversationLoads.has(request.id))return;
+  conversationLoads.add(request.id);
+  try {
+    const ticket=generation, conversationTicket=++conversationGeneration;
+    if(selected?.id!==request.id)for(const id of ['message','quoteAmount','quoteDescription'])el(id).value='';
+    el('conversation').hidden=true;
+    el('inspectionSection').hidden=true;
+    check(await api.rpc('mark_conversation_read',{p_request_id:request.id}));
+    document.querySelector(`[data-request="${CSS.escape(request.id)}"] .unread-count`)?.remove();
+    const results=await Promise.all([
+      api.from('service_messages').select('id,sender_id,body,created_at').eq('request_id',request.id).order('created_at',{ascending:true}).limit(200),
+      api.from('service_quotes').select('id,request_id,provider_id,amount_cents,description,status,created_at').eq('request_id',request.id).order('created_at',{ascending:false}).limit(100),
+      api.from('service_quote_decisions').select('quote_id,decision,created_at').eq('request_id',request.id).order('created_at',{ascending:false}).limit(200)
+    ]);
+    if(ticket!==generation||conversationTicket!==conversationGeneration)return;
+    const [messages,quotes,decisions]=results.map(r=>check(r)||[]);
+    selected=request;el('conversation').hidden=false;el('selectedRequest').textContent=request.profession+' · '+request.id;
+    el('messages').replaceChildren();
+    if(!messages.length)el('messages').append(text('p','Inicie a conversa sobre o serviço.'));
+    for(const m of messages) { const item=text('article','','chat-message');item.append(text('small',m.sender_id===user.id?'Você':'Outra parte'),text('p',m.body));el('messages').append(item); }
+    renderQuotes(request,quotes,decisions);
+    await inspections.load(request,quotes.length>0);
+    const acceptedDecision=decisions.find(d=>d.decision==='aceita');
+    await contracts.load(request,quotes.find(q=>q.id===acceptedDecision?.quote_id)||null);
+    await execution.load(request);
+    await extras.load(request);
+    await disputes.load(request);
+  } finally { conversationLoads.delete(request.id); }
 }
 function renderQuotes(request,quotes,decisions) {
   const accepted=decisions.some(d=>d.decision==='aceita');
