@@ -873,6 +873,7 @@ el('requestSearchForm').onsubmit=event=>{event.preventDefault();if(el('searchReq
 el('cancelLinkedRequest').onclick=()=>{clearLinkedRequest();el('requestSearch').value='';authView();message('Abertura pelo link cancelada. Entre para acessar seus serviços normalmente.');};
 el('clearRequestSearch').onclick=()=>{if(el('clearRequestSearch').disabled)return;clearLinkedRequest();el('requestSearch').value='';requestDisplayLimit=requestPageSize;busy('clearRequestSearch',()=>refresh());};
 el('clearRequestFilters').onclick=()=>{
+  if(el('clearRequestFilters').disabled)return;
   clearLinkedRequest();el('requestSearch').value='';el('requestFilter').value='all';el('requestSort').value='recent';requestDisplayLimit=requestPageSize;busy('clearRequestFilters',()=>refresh());
 };
 el('requestMore').onclick=()=>{requestDisplayLimit+=requestPageSize;busy('requestMore',()=>refresh());};
