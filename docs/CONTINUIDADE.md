@@ -336,6 +336,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 295. [Bloqueio de troca duplicada da ordenação](ENTREGA-2026-12-02-BLOQUEIO-TROCA-DUPLICADA-ORDENACAO.md). Enquanto a área autenticada troca a ordem dos serviços exibidos, um segundo evento é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o seletor permanece indisponível, a ordem confirmada fica preservada durante a espera e passa para a opção escolhida após a resposta, sem alterar dados ou permissões.
 
+296. [Bloqueio de abertura duplicada da conversa](ENTREGA-2026-12-02-BLOQUEIO-ABERTURA-DUPLICADA-CONVERSA.md). Enquanto uma parte abre a conversa de um serviço autorizado, um segundo evento é descartado e somente uma marcação de leitura e uma carga privada chegam ao serviço; o botão permanece indisponível, a conversa fica oculta durante a espera e aparece após a resposta, sem ampliar acesso ou alterar permissões.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
