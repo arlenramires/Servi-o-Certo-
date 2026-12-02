@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 111992)
-Total output lines: 2032
-
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 const mock=await readFile(new URL('./mock-supabase.js',import.meta.url),'utf8');
@@ -683,7 +680,264 @@ test('file and text sharing rejections copy the safe service summary',async({pag
   const result=await page.evaluate(()=>({attempts:window.rejectedSummaryShareAttempts,text:window.copiedSummaryAfterShareRejections}));expect(result.attempts).toHaveLength(2);expect(result.attempts[0]).toMatchObject({hasFiles:true,text:'Resumo seguro do serviço em arquivo de texto.'});expect(result.attempts[1].hasFiles).toBe(false);expect(result.text).toContain('Código: summary-double-rejection');expect(result.text).toContain('Região: Boa Vista / RR');expect(result.text).not.toContain('Contato privado');expect(await page.evaluate(()=>window.testState.calls.length)).toBe(callsBeforeShare);expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
 });
 test('native sharing rejection copies the safe summary automatically',async({page})=>{
-  await page.addInitScript(()=>{Object.defineProperty(navigator,'sh…11992 tokens truncated…om preferência em seis dias');await expect(page.locator('#requests')).not.toContainText('Preferência depois da janela');await expect(page.locator('#requests')).not.toContainText('Preferência já passada');
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new TypeError('Share target unavailable');}});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copiedAfterShareRejection=value;}}});});await login(page);await page.evaluate(()=>window.testState.requests.push({id:'summary-share-rejected',profession:'Eletricista',description:'Contato privado não pode ser copiado',status:'aceito',city:'Boa Vista',state:'RR',is_urgent:false,created_at:'2026-10-25T07:30:00.000Z'}));
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();const callsBeforeShare=await page.evaluate(()=>window.testState.calls.length);await page.locator('[data-request="summary-share-rejected"]').getByRole('button',{name:'Compartilhar resumo'}).click();await expect(page.locator('#status')).toHaveText('Compartilhamento recusado. Resumo seguro copiado.');const copied=await page.evaluate(()=>window.copiedAfterShareRejection);expect(copied).toContain('Código: summary-share-rejected');expect(copied).toContain('Região: Boa Vista / RR');expect(copied).not.toContain('Contato privado');expect(await page.evaluate(()=>window.testState.calls.length)).toBe(callsBeforeShare);expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('native sharing cancellation does not copy without user intent',async({page})=>{
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Cancelled','AbortError');}});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copiedAfterShareCancellation=value;}}});});await login(page);await page.evaluate(()=>window.testState.requests.push({id:'summary-share-cancelled',profession:'Pintor',description:'Descrição privada fora da ação',status:'aceito',city:'Manaus',state:'AM',is_urgent:false,created_at:'2026-10-25T07:35:00.000Z'}));
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();const callsBeforeShare=await page.evaluate(()=>window.testState.calls.length);await page.locator('[data-request="summary-share-cancelled"]').getByRole('button',{name:'Compartilhar resumo'}).click();await expect(page.locator('#status')).toHaveText('Compartilhamento cancelado.');expect(await page.evaluate(()=>window.copiedAfterShareCancellation)).toBeUndefined();expect(await page.evaluate(()=>window.testState.calls.length)).toBe(callsBeforeShare);expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('sharing falls back to copying the safe summary when native sharing is unavailable',async({page})=>{
+  await page.addInitScript(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.sharedSummaryFallback=value;}}});});await login(page);await page.evaluate(()=>window.testState.requests.push({id:'summary-share-fallback',profession:'Pintor',description:'Descrição privada não pode ser copiada',status:'concluido',city:'Manaus',state:'AM',is_urgent:false,created_at:'2026-10-24T22:10:00.000Z'}));
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();const callsBeforeShare=await page.evaluate(()=>window.testState.calls.length);await page.locator('[data-request="summary-share-fallback"]').getByRole('button',{name:'Compartilhar resumo'}).click();await expect(page.locator('#status')).toHaveText('Compartilhamento indisponível. Resumo seguro copiado.');const copied=await page.evaluate(()=>window.sharedSummaryFallback);expect(copied).toContain('Código: summary-share-fallback');expect(copied).toContain('Situação: Concluído');expect(copied).not.toContain('Descrição privada');expect(await page.evaluate(()=>window.testState.calls.length)).toBe(callsBeforeShare);expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('client marks a request urgent and sees the persisted priority',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Reparo imediato no quadro elétrico da residência.');await page.locator('#urgent').check();await page.locator('#createRequest').click();
+  await expect(page.locator('#status')).toContainText('Pedido urgente registrado');await expect(page.locator('#requests')).toContainText('Atendimento urgente');await expect(page.locator('#urgent')).not.toBeChecked();
+  expect(await page.evaluate(()=>window.testState.calls.find(c=>c.table==='service_requests'&&c.operation==='insert').payload)).toMatchObject({profession:'Eletricista',is_urgent:true,city:'Manaus',state:'AM'});
+});
+test('client changes urgency while an unassigned request remains open',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Pintor');await page.locator('#description').fill('Pintura completa da sala e acabamento das paredes.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first();await card.getByRole('button',{name:'Marcar como urgente'}).click();await expect(card).toContainText('Atendimento urgente');await expect(page.locator('#status')).toContainText('marcado como urgente');
+  await card.getByRole('button',{name:'Remover urgência'}).click();await expect(card).not.toContainText('Atendimento urgente');await expect(page.locator('#status')).toContainText('Urgência removida');
+  expect(await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_request_urgency').map(c=>c.args))).toEqual([{p_request_id:expect.any(String),p_urgent:true},{p_request_id:expect.any(String),p_urgent:false}]);
+});
+test('client double action changes an open request urgency only once',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Reparo no quadro elétrico da residência.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),button=card.getByRole('button',{name:'Marcar como urgente'});await page.evaluate(()=>{let release;window.testState.delaySetRequestUrgency=new Promise(resolve=>{release=resolve;});window.releaseSetRequestUrgency=release;const target=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Marcar como urgente');target.dispatchEvent(new Event('click'));target.dispatchEvent(new Event('click'));});
+  await expect(button).toBeDisabled();await expect(card).not.toContainText('Atendimento urgente');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_request_urgency'))).toHaveLength(1);
+  await page.evaluate(()=>window.releaseSetRequestUrgency());await expect(page.locator('#status')).toContainText('marcado como urgente');await expect(card).toContainText('Atendimento urgente');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_request_urgency').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_urgent:true}]);
+});
+
+test('client corrects a past schedule then removes it while a request remains open',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Pintor');await page.locator('#description').fill('Pintura da sala com preferência de horário para atendimento.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),schedule=card.getByLabel('Horário preferido');
+  await schedule.fill('2020-01-15T14:30');await card.getByRole('button',{name:'Atualizar horário'}).click();
+  await expect(page.locator('#status')).toHaveText('Escolha um horário futuro. O pedido foi preservado.');await expect(schedule).toBeFocused();await expect(schedule).toHaveAttribute('aria-invalid','true');await expect(card).toContainText('Pintura da sala com preferência de horário para atendimento.');expect(await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_open_request_schedule'))).toHaveLength(0);
+  await schedule.fill('2027-01-15T14:30');await card.getByRole('button',{name:'Atualizar horário'}).click();
+  await expect(page.locator('#status')).toContainText('Horário preferido atualizado');await expect(card).toContainText('Horário preferido:');await expect(card).not.toContainText('Agendado:');
+  await card.getByLabel('Horário preferido').fill('');await card.getByRole('button',{name:'Atualizar horário'}).click();
+  await expect(page.locator('#status')).toContainText('Horário preferido removido');await expect(card).not.toContainText('Horário preferido:');
+  expect(await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_open_request_schedule').map(c=>c.args))).toEqual([{p_request_id:expect.any(String),p_scheduled_for:expect.any(String)},{p_request_id:expect.any(String),p_scheduled_for:null}]);
+});
+test('client double action updates an open request schedule only once',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Pintor');await page.locator('#description').fill('Pintura da sala com preferência de horário para atendimento.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),schedule=card.getByLabel('Horário preferido'),button=card.getByRole('button',{name:'Atualizar horário'});await schedule.fill('2027-01-15T14:30');await page.evaluate(()=>{let release;window.testState.delaySetOpenRequestSchedule=new Promise(resolve=>{release=resolve;});window.releaseSetOpenRequestSchedule=release;const target=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Atualizar horário');target.dispatchEvent(new Event('click'));target.dispatchEvent(new Event('click'));});
+  await expect(button).toBeDisabled();await expect(schedule).toHaveValue('2027-01-15T14:30');await expect(card.locator('small').filter({hasText:'Horário preferido:'})).toHaveCount(0);expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_schedule'))).toHaveLength(1);
+  await page.evaluate(()=>window.releaseSetOpenRequestSchedule());await expect(page.locator('#status')).toContainText('Horário preferido atualizado');await expect(card.locator('small').filter({hasText:'Horário preferido:'})).toHaveCount(1);expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_schedule').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_scheduled_for:expect.any(String)}]);
+});
+test('client corrects the description while a request remains open',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Trocar tomada antiga da sala.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),description=card.getByLabel('Descrição do pedido');
+  await description.fill('Curta');await card.getByRole('button',{name:'Atualizar descrição'}).click();
+  await expect(page.locator('#status')).toHaveText('Descreva o serviço com 10 a 3000 caracteres. O pedido foi preservado.');await expect(description).toBeFocused();await expect(description).toHaveAttribute('aria-invalid','true');await expect(card).toContainText('Trocar tomada antiga da sala.');expect(await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_open_request_description'))).toHaveLength(0);
+  await description.fill('Trocar duas tomadas antigas da sala e revisar a fiação próxima.');await card.getByRole('button',{name:'Atualizar descrição'}).click();
+  await expect(page.locator('#status')).toContainText('Descrição do pedido atualizada');await expect(card).toContainText('Trocar duas tomadas antigas');
+  expect(await page.evaluate(()=>window.testState.calls.find(c=>c.rpc==='set_open_request_description').args)).toEqual({p_request_id:expect.any(String),p_description:'Trocar duas tomadas antigas da sala e revisar a fiação próxima.'});
+});
+test('client double action updates an open request description only once',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Trocar tomada antiga da sala.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),description=card.getByLabel('Descrição do pedido'),button=card.getByRole('button',{name:'Atualizar descrição'});await description.fill('Trocar duas tomadas antigas da sala e revisar a fiação próxima.');await page.evaluate(()=>{let release;window.testState.delaySetOpenRequestDescription=new Promise(resolve=>{release=resolve;});window.releaseSetOpenRequestDescription=release;const target=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Atualizar descrição');target.dispatchEvent(new Event('click'));target.dispatchEvent(new Event('click'));});
+  await expect(button).toBeDisabled();await expect(description).toHaveValue('Trocar duas tomadas antigas da sala e revisar a fiação próxima.');await expect(card).toContainText('Trocar tomada antiga da sala.');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_description'))).toHaveLength(1);
+  await page.evaluate(()=>window.releaseSetOpenRequestDescription());await expect(page.locator('#status')).toContainText('Descrição do pedido atualizada');await expect(card).toContainText('Trocar duas tomadas antigas da sala e revisar a fiação próxima.');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_description').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_description:'Trocar duas tomadas antigas da sala e revisar a fiação próxima.'}]);
+});
+test('client corrects the city and an unknown state while a request remains open',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Instalar iluminação em uma residência.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),city=card.getByLabel('Cidade do pedido'),state=card.getByLabel('UF do pedido');await city.fill('A');await state.fill('am');await card.getByRole('button',{name:'Atualizar região'}).click();
+  await expect(page.locator('#status')).toHaveText('Informe uma cidade com 2 a 100 caracteres. A UF foi preservada.');await expect(city).toBeFocused();await expect(city).toHaveAttribute('aria-invalid','true');await expect(state).toHaveValue('AM');expect(await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_open_request_location'))).toHaveLength(0);
+  await city.fill('Parintins');await expect(city).not.toHaveAttribute('aria-invalid','true');await state.fill('zz');await expect(state).toHaveValue('ZZ');await card.getByRole('button',{name:'Atualizar região'}).click();
+  await expect(page.locator('#status')).toHaveText('Informe uma UF brasileira válida. A cidade foi preservada.');await expect(state).toBeFocused();await expect(state).toHaveAttribute('aria-invalid','true');await expect(city).toHaveValue('Parintins');expect(await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_open_request_location'))).toHaveLength(0);
+  await state.fill('am');await expect(state).toHaveValue('AM');await expect(state).not.toHaveAttribute('aria-invalid','true');await card.getByRole('button',{name:'Atualizar região'}).click();
+  await expect(page.locator('#status')).toContainText('Região do pedido atualizada');await expect(card).toContainText('Parintins / AM');
+  const calls=await page.evaluate(()=>window.testState.calls.filter(c=>c.rpc==='set_open_request_location'));expect(calls).toHaveLength(1);expect(calls[0].args).toEqual({p_request_id:expect.any(String),p_city:'Parintins',p_state:'AM'});
+});
+test('client double action updates an open request location only once',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Instalar iluminação em uma residência.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),city=card.getByLabel('Cidade do pedido'),state=card.getByLabel('UF do pedido'),button=card.getByRole('button',{name:'Atualizar região'});await city.fill('Parintins');await state.fill('am');await page.evaluate(()=>{let release;window.testState.delaySetOpenRequestLocation=new Promise(resolve=>{release=resolve;});window.releaseSetOpenRequestLocation=release;const target=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Atualizar região');target.dispatchEvent(new Event('click'));target.dispatchEvent(new Event('click'));});
+  await expect(button).toBeDisabled();await expect(city).toHaveValue('Parintins');await expect(state).toHaveValue('AM');await expect(card).toContainText('Manaus / AM');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_location'))).toHaveLength(1);
+  await page.evaluate(()=>window.releaseSetOpenRequestLocation());await expect(page.locator('#status')).toContainText('Região do pedido atualizada');await expect(card).toContainText('Parintins / AM');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_location').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_city:'Parintins',p_state:'AM'}]);
+});
+test('client changes the profession while a request remains open',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Pintor');await page.locator('#description').fill('Pintura de uma sala com correção do acabamento.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first();await card.getByLabel('Profissão do pedido').selectOption('Eletricista');await card.getByRole('button',{name:'Atualizar profissão'}).click();
+  await expect(page.locator('#status')).toContainText('Profissão do pedido atualizada');await expect(card.getByRole('heading')).toHaveText('Eletricista');
+  expect(await page.evaluate(()=>window.testState.calls.find(c=>c.rpc==='set_open_request_profession').args)).toEqual({p_request_id:expect.any(String),p_profession:'Eletricista'});
+});
+test('client double action updates an open request profession only once',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Pintor');await page.locator('#description').fill('Pintura de uma sala com correção do acabamento.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),profession=card.getByLabel('Profissão do pedido'),button=card.getByRole('button',{name:'Atualizar profissão'});await profession.selectOption('Eletricista');await page.evaluate(()=>{let release;window.testState.delaySetOpenRequestProfession=new Promise(resolve=>{release=resolve;});window.releaseSetOpenRequestProfession=release;const target=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Atualizar profissão');target.dispatchEvent(new Event('click'));target.dispatchEvent(new Event('click'));});
+  await expect(button).toBeDisabled();await expect(profession).toHaveValue('Eletricista');await expect(card.getByRole('heading')).toHaveText('Pintor');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_profession'))).toHaveLength(1);
+  await page.evaluate(()=>window.releaseSetOpenRequestProfession());await expect(page.locator('#status')).toContainText('Profissão do pedido atualizada');await expect(card.getByRole('heading')).toHaveText('Eletricista');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_open_request_profession').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_profession:'Eletricista'}]);
+});
+test('incoming messages show an unread count that clears when conversation opens',async({page})=>{
+  await login(page);
+  await page.evaluate(()=>{
+    const now=Date.now();
+    window.testState.requests.push({id:'unread-service',client_id:'10000000-0000-4000-8000-000000000001',provider_id:'provider-id',profession:'Pintor',description:'Pintura com conversa',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(now-3000).toISOString()});
+    window.testState.messages.push(
+      {id:'incoming-1',request_id:'unread-service',sender_id:'provider-id',body:'Primeira mensagem',created_at:new Date(now-2000).toISOString()},
+      {id:'incoming-2',request_id:'unread-service',sender_id:'provider-id',body:'Segunda mensagem',created_at:new Date(now-1000).toISOString()},
+      {id:'own',request_id:'unread-service',sender_id:'10000000-0000-4000-8000-000000000001',body:'Mensagem própria',created_at:new Date(now).toISOString()}
+    );
+  });
+  await page.locator('#refresh').click();
+  const card=page.locator('[data-request="unread-service"]');
+  await expect(card).toContainText('2 novas mensagens');
+  await card.getByRole('button',{name:'Abrir conversa'}).click();
+  await expect(card.locator('.unread-count')).toHaveCount(0);
+  expect(await page.evaluate(()=>window.testState.messageReads)).toEqual([expect.objectContaining({request_id:'unread-service',user_id:'10000000-0000-4000-8000-000000000001'})]);
+});
+test('client double action opens one conversation and marks it read once',async({page})=>{
+  await login(page);await page.evaluate(()=>{const request={id:'open-once-service',client_id:'10000000-0000-4000-8000-000000000001',provider_id:'provider-id',profession:'Eletricista',description:'Serviço com conversa aberta uma única vez',status:'aceito',city:'Manaus',state:'AM',created_at:new Date().toISOString()};window.testState.requests.push(request);window.testState.messages.push({id:'open-once-message',request_id:request.id,sender_id:'provider-id',body:'Mensagem carregada em uma única abertura',created_at:new Date().toISOString()});});await page.locator('#refresh').click();
+  await page.evaluate(()=>{let release;window.testState.delayMarkConversationRead=new Promise(resolve=>{release=resolve;});window.releaseMarkConversationRead=release;const button=[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Abrir conversa');button.dispatchEvent(new Event('click'));button.dispatchEvent(new Event('click'));});const button=page.getByRole('button',{name:'Abrir conversa'});await expect(button).toBeDisabled();await expect(page.locator('#conversation')).toBeHidden();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);expect(await page.evaluate(()=>window.testState.messageReads)).toHaveLength(0);
+  await page.evaluate(()=>window.releaseMarkConversationRead());await expect(button).toBeEnabled();await expect(page.locator('#conversation')).toBeVisible();await expect(page.locator('#messages')).toContainText('Mensagem carregada em uma única abertura');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);expect(await page.evaluate(()=>window.testState.messageReads)).toHaveLength(1);
+});
+test('concurrent paths load the same private conversation only once',async({page})=>{
+  await login(page);await page.evaluate(()=>{const request={id:'concurrent-conversation-service',client_id:'10000000-0000-4000-8000-000000000001',provider_id:'provider-id',profession:'Eletricista',description:'Conversa carregada por caminhos concorrentes',status:'aceito',city:'Manaus',state:'AM',created_at:new Date().toISOString()};window.testState.requests.push(request);window.testState.messages.push({id:'concurrent-conversation-message',request_id:request.id,sender_id:'provider-id',body:'Mensagem privada carregada uma única vez',created_at:new Date().toISOString()});});await page.locator('#refresh').click();await page.getByRole('button',{name:'Abrir conversa'}).click();await expect(page.locator('#conversation')).toBeVisible();
+  await page.evaluate(()=>{window.testState.calls=[];window.testState.messageReads=[];let release;window.testState.delayMarkConversationRead=new Promise(resolve=>{release=resolve;});window.releaseMarkConversationRead=release;document.querySelector('#refresh').dispatchEvent(new Event('click'));});await expect.poll(()=>page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read').length)).toBe(1);await expect(page.locator('#refresh')).toBeDisabled();await page.getByRole('button',{name:'Abrir conversa'}).dispatchEvent('click');await expect(page.locator('#refresh')).toBeDisabled();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);expect(await page.evaluate(()=>window.testState.messageReads)).toHaveLength(0);
+  await page.evaluate(()=>window.releaseMarkConversationRead());await expect(page.locator('#refresh')).toBeEnabled();await expect(page.locator('#conversation')).toBeVisible();await expect(page.locator('#messages')).toContainText('Mensagem privada carregada uma única vez');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);expect(await page.evaluate(()=>window.testState.messageReads)).toHaveLength(1);
+});
+test('conversation remains visible while its confirmed content refreshes',async({page})=>{
+  await login(page);await page.evaluate(()=>{const request={id:'visible-conversation-refresh',client_id:'10000000-0000-4000-8000-000000000001',provider_id:'provider-id',profession:'Eletricista',description:'Conversa preservada durante atualização',status:'aceito',city:'Manaus',state:'AM',created_at:new Date().toISOString()};window.testState.requests.push(request);window.testState.messages.push({id:'visible-message-confirmed',request_id:request.id,sender_id:'provider-id',body:'Conteúdo confirmado antes da atualização',created_at:new Date().toISOString()});});await page.locator('#refresh').click();await page.getByRole('button',{name:'Abrir conversa'}).click();await expect(page.locator('#messages')).toContainText('Conteúdo confirmado antes da atualização');
+  await page.evaluate(()=>{window.testState.calls=[];window.testState.messages.push({id:'visible-message-new',request_id:'visible-conversation-refresh',sender_id:'provider-id',body:'Conteúdo novo após a atualização',created_at:new Date().toISOString()});let release;window.testState.delayMarkConversationRead=new Promise(resolve=>{release=resolve;});window.releaseMarkConversationRead=release;document.querySelector('#refresh').dispatchEvent(new Event('click'));});await expect.poll(()=>page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read').length)).toBe(1);await expect(page.locator('#refresh')).toBeDisabled();await expect(page.locator('#conversation')).toBeVisible();await expect(page.locator('#messages')).toContainText('Conteúdo confirmado antes da atualização');await expect(page.locator('#messages')).not.toContainText('Conteúdo novo após a atualização');
+  await page.evaluate(()=>window.releaseMarkConversationRead());await expect(page.locator('#refresh')).toBeEnabled();await expect(page.locator('#conversation')).toBeVisible();await expect(page.locator('#messages')).toContainText('Conteúdo novo após a atualização');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='mark_conversation_read'))).toHaveLength(1);
+});
+test('client filters services with unread messages and refreshes the count after reading',async({page})=>{
+  await login(page);
+  await page.evaluate(()=>{
+    const now=Date.now(),client='10000000-0000-4000-8000-000000000001';
+    window.testState.requests.push(
+      {id:'unread-filter-service',client_id:client,provider_id:'provider-id',profession:'Eletricista',description:'Serviço com mensagem nova',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(now-2000).toISOString()},
+      {id:'read-filter-service',client_id:client,provider_id:'provider-id',profession:'Pintor',description:'Serviço sem mensagem nova',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(now-1000).toISOString()}
+    );
+    window.testState.messages.push({id:'unread-filter-message',request_id:'unread-filter-service',sender_id:'provider-id',body:'Posso chegar pela manhã.',created_at:new Date(now).toISOString()});
+  });
+  await page.locator('#refresh').click();
+  await expect(page.locator('#requestFilter option[value="unread"]')).toHaveText('Mensagens novas (1)');
+  await page.locator('#requestFilter').selectOption('unread');
+  await expect(page.locator('#requests .service')).toHaveCount(1);
+  await expect(page.locator('#requests')).toContainText('Serviço com mensagem nova');
+  await expect(page.locator('#requests')).not.toContainText('Serviço sem mensagem nova');
+  await page.getByRole('button',{name:'Abrir conversa'}).click();
+  await page.locator('#refresh').click();
+  await expect(page.locator('#requestFilter option[value="unread"]')).toHaveText('Mensagens novas (0)');
+  await expect(page.locator('#requests .service')).toHaveCount(0);
+  await expect(page.locator('#requests')).toContainText('Nenhum serviço nesta categoria.');
+});
+test('client filters services without unread messages and combines the category with search',async({page})=>{
+  await login(page);
+  await page.evaluate(()=>{
+    const now=Date.now(),client='10000000-0000-4000-8000-000000000001';
+    window.testState.requests.push(
+      {id:'without-unread-electrician',client_id:client,provider_id:'provider-id',profession:'Eletricista',description:'Revisão sem mensagem nova',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(now-3000).toISOString()},
+      {id:'without-unread-painter',client_id:client,provider_id:'provider-id',profession:'Pintor',description:'Pintura já conferida',status:'concluido',city:'Manaus',state:'AM',created_at:new Date(now-2000).toISOString()},
+      {id:'with-unread-electrician',client_id:client,provider_id:'provider-id',profession:'Eletricista',description:'Instalação com mensagem nova',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(now-1000).toISOString()}
+    );
+    window.testState.messages.push({id:'without-unread-filter-message',request_id:'with-unread-electrician',sender_id:'provider-id',body:'Preciso confirmar o horário.',created_at:new Date(now).toISOString()});
+  });
+  await page.locator('#refresh').click();
+  await expect(page.locator('#requestFilter option[value="withoutUnread"]')).toHaveText('Sem mensagens novas (2)');
+  await page.locator('#requestFilter').selectOption('withoutUnread');
+  await expect(page.locator('#requests .service')).toHaveCount(2);
+  await expect(page.locator('#requests')).not.toContainText('Instalação com mensagem nova');
+  await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();
+  await expect(page.locator('#requests .service')).toHaveCount(1);
+  await expect(page.locator('#requests')).toContainText('Revisão sem mensagem nova');
+  expect(await page.evaluate(()=>window.testState.requests.map(r=>r.id))).toEqual(['without-unread-electrician','without-unread-painter','with-unread-electrician']);
+});
+test('client filters urgent services and combines the category with search',async({page})=>{
+  await login(page);await page.evaluate(()=>window.testState.requests.push(
+    {id:'urgent-electrician',profession:'Eletricista',description:'Trocar quadro com risco',status:'aberto',city:'Manaus',state:'AM',is_urgent:true,created_at:'2026-10-21T10:00:00.000Z'},
+    {id:'urgent-painter',profession:'Pintor',description:'Pintura urgente após infiltração',status:'concluido',city:'Manaus',state:'AM',is_urgent:true,created_at:'2026-10-20T10:00:00.000Z'},
+    {id:'regular-electrician',profession:'Eletricista',description:'Revisão preventiva',status:'aceito',city:'Manaus',state:'AM',is_urgent:false,created_at:'2026-10-19T10:00:00.000Z'}
+  ));
+  await page.locator('#refresh').click();await expect(page.locator('#requestFilter option[value="urgent"]')).toHaveText('Urgentes (2)');await page.locator('#requestFilter').selectOption('urgent');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Trocar quadro com risco');await expect(page.locator('#requests')).toContainText('Pintura urgente');await expect(page.locator('#requests')).not.toContainText('Revisão preventiva');
+  await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests')).toContainText('Trocar quadro com risco');expect(await page.evaluate(()=>window.testState.requests.map(r=>r.id))).toEqual(['urgent-electrician','urgent-painter','regular-electrician']);
+});
+test('client filters services with a preferred time without implying confirmation',async({page})=>{
+  await login(page);await page.evaluate(()=>window.testState.requests.push(
+    {id:'scheduled-electrician',profession:'Eletricista',description:'Instalação com horário indicado',status:'aberto',city:'Manaus',state:'AM',scheduled_for:'2026-10-23T14:00:00.000Z',created_at:'2026-10-21T11:00:00.000Z'},
+    {id:'scheduled-painter',profession:'Pintor',description:'Pintura com preferência de manhã',status:'concluido',city:'Manaus',state:'AM',scheduled_for:'2026-10-20T12:00:00.000Z',created_at:'2026-10-20T11:00:00.000Z'},
+    {id:'unscheduled-electrician',profession:'Eletricista',description:'Revisão sem horário',status:'aceito',city:'Manaus',state:'AM',scheduled_for:null,created_at:'2026-10-19T11:00:00.000Z'}
+  ));
+  await page.locator('#refresh').click();await expect(page.locator('#requestFilter option[value="scheduled"]')).toHaveText('Com horário preferido (2)');await page.locator('#requestFilter').selectOption('scheduled');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Instalação com horário indicado');await expect(page.locator('#requests')).toContainText('Pintura com preferência');await expect(page.locator('#requests')).not.toContainText('Revisão sem horário');
+  await page.locator('#requestSearch').fill('pintor');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests')).toContainText('Pintura com preferência');expect(await page.evaluate(()=>window.testState.requests.map(r=>r.id))).toEqual(['scheduled-electrician','scheduled-painter','unscheduled-electrician']);
+});
+test('client filters future preferred times without implying confirmed appointments',async({page})=>{
+  await login(page);await page.evaluate(()=>{const hour=60*60*1000;window.testState.requests.push(
+    {id:'upcoming-electrician',profession:'Eletricista',description:'Instalação com preferência futura',status:'aberto',city:'Manaus',state:'AM',scheduled_for:new Date(Date.now()+24*hour).toISOString(),created_at:new Date(Date.now()-hour).toISOString()},
+    {id:'upcoming-painter',profession:'Pintor',description:'Pintura com preferência futura',status:'aceito',city:'Manaus',state:'AM',scheduled_for:new Date(Date.now()+48*hour).toISOString(),created_at:new Date(Date.now()-2*hour).toISOString()},
+    {id:'past-preference',profession:'Eletricista',description:'Preferência já passada',status:'concluido',city:'Manaus',state:'AM',scheduled_for:new Date(Date.now()-hour).toISOString(),created_at:new Date(Date.now()-3*hour).toISOString()},
+    {id:'invalid-preference',profession:'Pedreiro',description:'Preferência inválida',status:'aberto',city:'Manaus',state:'AM',scheduled_for:'data-invalida',created_at:new Date(Date.now()-4*hour).toISOString()},
+    {id:'no-preference',profession:'Encanador',description:'Serviço sem preferência',status:'aberto',city:'Manaus',state:'AM',scheduled_for:null,created_at:new Date(Date.now()-5*hour).toISOString()}
+  );});
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();
+  await page.locator('#requestFilter').selectOption('upcoming');await expect(page.locator('#requestFilter option[value="upcoming"]')).toHaveText('Horário preferido futuro (2)');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Instalação com preferência futura');await expect(page.locator('#requests')).toContainText('Pintura com preferência futura');await expect(page.locator('#requests')).not.toContainText('Preferência já passada');
+  await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests .service')).toHaveAttribute('data-request','upcoming-electrician');
+  await expect(page.locator('#requests')).toContainText('Horário preferido:');expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('client filters past preferred times without implying confirmed appointments',async({page})=>{
+  await login(page);await page.evaluate(()=>{const hour=60*60*1000;window.testState.requests.push(
+    {id:'past-preferred-electrician',profession:'Eletricista',description:'Revisão com preferência anterior',status:'aceito',city:'Manaus',state:'AM',created_at:new Date().toISOString(),scheduled_for:new Date(Date.now()-hour).toISOString()},
+    {id:'past-preferred-painter',profession:'Pintor',description:'Pintura com preferência anterior',status:'concluido',city:'Manaus',state:'AM',created_at:new Date(Date.now()-1000).toISOString(),scheduled_for:new Date(Date.now()-2*hour).toISOString()},
+    {id:'future-preferred-plumber',profession:'Encanador',description:'Reparo com preferência futura',status:'aberto',city:'Manaus',state:'AM',created_at:new Date(Date.now()-2000).toISOString(),scheduled_for:new Date(Date.now()+hour).toISOString()},
+    {id:'invalid-past-preferred',profession:'Pedreiro',description:'Preferência inválida',status:'cancelado',city:'Manaus',state:'AM',created_at:new Date(Date.now()-3000).toISOString(),scheduled_for:'data-invalida'},
+    {id:'missing-past-preferred',profession:'Marceneiro',description:'Sem preferência',status:'cancelado',city:'Manaus',state:'AM',created_at:new Date(Date.now()-4000).toISOString(),scheduled_for:null}
+  );});
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();
+  await page.locator('#requestFilter').selectOption('pastPreferred');await expect(page.locator('#requestFilter option[value="pastPreferred"]')).toHaveText('Horário preferido passado (2)');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Revisão com preferência anterior');await expect(page.locator('#requests')).toContainText('Pintura com preferência anterior');
+  await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests .service')).toHaveAttribute('data-request','past-preferred-electrician');
+  expect(await page.locator('#requests').innerText()).not.toContain('Agendado');expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('client filters preferred times for the local day without implying confirmed appointments',async({page})=>{
+  await login(page);await page.evaluate(()=>{const todayMorning=new Date(),todayEvening=new Date(),yesterday=new Date(),tomorrow=new Date();
+    todayMorning.setHours(8,30,0,0);todayEvening.setHours(18,15,0,0);yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(23,59,0,0);tomorrow.setDate(tomorrow.getDate()+1);tomorrow.setHours(0,1,0,0);
+    window.testState.requests.push(
+      {id:'preferred-today-electrician',profession:'Eletricista',description:'Revisão com preferência hoje cedo',status:'aberto',city:'Manaus',state:'AM',created_at:new Date().toISOString(),scheduled_for:todayMorning.toISOString()},
+      {id:'preferred-today-painter',profession:'Pintor',description:'Pintura com preferência hoje à tarde',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(Date.now()-1000).toISOString(),scheduled_for:todayEvening.toISOString()},
+      {id:'preferred-yesterday',profession:'Pedreiro',description:'Preferência de ontem',status:'concluido',city:'Manaus',state:'AM',created_at:new Date(Date.now()-2000).toISOString(),scheduled_for:yesterday.toISOString()},
+      {id:'preferred-tomorrow',profession:'Encanador',description:'Preferência de amanhã',status:'aberto',city:'Manaus',state:'AM',created_at:new Date(Date.now()-3000).toISOString(),scheduled_for:tomorrow.toISOString()},
+      {id:'preferred-invalid-today',profession:'Marceneiro',description:'Preferência inválida',status:'cancelado',city:'Manaus',state:'AM',created_at:new Date(Date.now()-4000).toISOString(),scheduled_for:'data-invalida'}
+    );
+  });
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();
+  await page.locator('#requestFilter').selectOption('preferredToday');await expect(page.locator('#requestFilter option[value="preferredToday"]')).toHaveText('Horário preferido hoje (2)');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Revisão com preferência hoje cedo');await expect(page.locator('#requests')).toContainText('Pintura com preferência hoje à tarde');await expect(page.locator('#requests')).not.toContainText('Preferência de ontem');await expect(page.locator('#requests')).not.toContainText('Preferência de amanhã');
+  await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests .service')).toHaveAttribute('data-request','preferred-today-electrician');
+  await expect(page.locator('#requests')).toContainText('Horário preferido:');expect(await page.locator('#requests').innerText()).not.toContain('Agendado');expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('client filters preferred times for tomorrow in the local day without changing requests',async({page})=>{
+  await login(page);await page.evaluate(()=>{const todayEvening=new Date(),tomorrowMorning=new Date(),tomorrowEvening=new Date(),dayAfterTomorrow=new Date();
+    todayEvening.setHours(23,59,0,0);tomorrowMorning.setDate(tomorrowMorning.getDate()+1);tomorrowMorning.setHours(0,1,0,0);tomorrowEvening.setDate(tomorrowEvening.getDate()+1);tomorrowEvening.setHours(22,30,0,0);dayAfterTomorrow.setDate(dayAfterTomorrow.getDate()+2);dayAfterTomorrow.setHours(0,0,0,0);
+    window.testState.requests.push(
+      {id:'preferred-tomorrow-electrician',profession:'Eletricista',description:'Revisão com preferência amanhã cedo',status:'aberto',city:'Manaus',state:'AM',created_at:new Date().toISOString(),scheduled_for:tomorrowMorning.toISOString()},
+      {id:'preferred-tomorrow-painter',profession:'Pintor',description:'Pintura com preferência amanhã à noite',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(Date.now()-1000).toISOString(),scheduled_for:tomorrowEvening.toISOString()},
+      {id:'preferred-today-limit',profession:'Pedreiro',description:'Preferência ainda hoje',status:'concluido',city:'Manaus',state:'AM',created_at:new Date(Date.now()-2000).toISOString(),scheduled_for:todayEvening.toISOString()},
+      {id:'preferred-after-tomorrow',profession:'Encanador',description:'Preferência depois de amanhã',status:'aberto',city:'Manaus',state:'AM',created_at:new Date(Date.now()-3000).toISOString(),scheduled_for:dayAfterTomorrow.toISOString()},
+      {id:'preferred-invalid-tomorrow',profession:'Marceneiro',description:'Preferência inválida',status:'cancelado',city:'Manaus',state:'AM',created_at:new Date(Date.now()-4000).toISOString(),scheduled_for:'data-invalida'}
+    );
+  });
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();
+  await page.locator('#requestFilter').selectOption('preferredTomorrow');await expect(page.locator('#requestFilter option[value="preferredTomorrow"]')).toHaveText('Horário preferido amanhã (2)');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Revisão com preferência amanhã cedo');await expect(page.locator('#requests')).toContainText('Pintura com preferência amanhã à noite');await expect(page.locator('#requests')).not.toContainText('Preferência ainda hoje');await expect(page.locator('#requests')).not.toContainText('Preferência depois de amanhã');
+  await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests .service')).toHaveAttribute('data-request','preferred-tomorrow-electrician');
+  await expect(page.locator('#requests')).toContainText('Horário preferido:');expect(await page.locator('#requests').innerText()).not.toContain('Agendado');expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
+});
+test('client filters preferred times in the next seven days without changing requests',async({page})=>{
+  await login(page);await page.evaluate(()=>{const hour=60*60*1000,day=24*hour;window.testState.requests.push(
+    {id:'preferred-week-electrician',profession:'Eletricista',description:'Revisão com preferência em uma hora',status:'aberto',city:'Manaus',state:'AM',created_at:new Date().toISOString(),scheduled_for:new Date(Date.now()+hour).toISOString()},
+    {id:'preferred-week-painter',profession:'Pintor',description:'Pintura com preferência em seis dias',status:'aceito',city:'Manaus',state:'AM',created_at:new Date(Date.now()-1000).toISOString(),scheduled_for:new Date(Date.now()+6*day).toISOString()},
+    {id:'preferred-after-week',profession:'Encanador',description:'Preferência depois da janela',status:'aberto',city:'Manaus',state:'AM',created_at:new Date(Date.now()-2000).toISOString(),scheduled_for:new Date(Date.now()+7*day+hour).toISOString()},
+    {id:'preferred-week-past',profession:'Pedreiro',description:'Preferência já passada',status:'concluido',city:'Manaus',state:'AM',created_at:new Date(Date.now()-3000).toISOString(),scheduled_for:new Date(Date.now()-hour).toISOString()},
+    {id:'preferred-week-invalid',profession:'Marceneiro',description:'Preferência inválida',status:'cancelado',city:'Manaus',state:'AM',created_at:new Date(Date.now()-4000).toISOString(),scheduled_for:'data-invalida'}
+  );});
+  const original=await page.evaluate(()=>JSON.stringify(window.testState.requests));await page.locator('#refresh').click();
+  await page.locator('#requestFilter').selectOption('preferredWeek');await expect(page.locator('#requestFilter option[value="preferredWeek"]')).toHaveText('Horário preferido nos próximos 7 dias (2)');
+  await expect(page.locator('#requests .service')).toHaveCount(2);await expect(page.locator('#requests')).toContainText('Revisão com preferência em uma hora');await expect(page.locator('#requests')).toContainText('Pintura com preferência em seis dias');await expect(page.locator('#requests')).not.toContainText('Preferência depois da janela');await expect(page.locator('#requests')).not.toContainText('Preferência já passada');
   await page.locator('#requestSearch').fill('eletricista');await page.locator('#searchRequests').click();await expect(page.locator('#requests .service')).toHaveCount(1);await expect(page.locator('#requests .service')).toHaveAttribute('data-request','preferred-week-electrician');
   await expect(page.locator('#requests')).toContainText('Horário preferido:');expect(await page.locator('#requests').innerText()).not.toContain('Agendado');expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
 });
