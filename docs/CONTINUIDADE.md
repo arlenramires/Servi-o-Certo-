@@ -322,6 +322,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 288. [Bloqueio de busca duplicada de serviços](ENTREGA-2026-12-02-BLOQUEIO-BUSCA-DUPLICADA-SERVICOS.md). Enquanto a área autenticada pesquisa seus serviços, um segundo envio é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o botão permanece indisponível, e o resultado só muda após a resposta, sem alterar dados ou permissões.
 
+289. [Bloqueio de limpeza duplicada da busca](ENTREGA-2026-12-02-BLOQUEIO-LIMPEZA-DUPLICADA-BUSCA.md). Enquanto a área autenticada limpa a busca de serviços, um segundo evento é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o campo é limpo uma vez, o botão permanece indisponível e a lista só muda após a resposta, sem alterar dados ou permissões.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
