@@ -866,7 +866,7 @@ el('available').onchange=()=>{if(el('available').disabled)return;busy('available
   catch(error){el('available').checked=profile?.is_available||false;throw error;}
 });};
 el('refresh').onclick=()=>{if(el('refresh').disabled)return;busy('refresh',()=>refresh());};
-el('requestFilter').onchange=()=>{requestDisplayLimit=requestPageSize;busy('refresh',()=>refresh());};
+el('requestFilter').onchange=()=>{if(el('requestFilter').disabled)return;requestDisplayLimit=requestPageSize;busy('requestFilter',()=>refresh());};
 el('requestSort').onchange=()=>{requestDisplayLimit=requestPageSize;busy('refresh',()=>refresh());};
 el('requestPageSize').onchange=()=>{if(el('requestPageSize').disabled)return;requestPageSize=Number(el('requestPageSize').value);requestDisplayLimit=requestPageSize;busy('requestPageSize',()=>refresh());};
 el('requestSearchForm').onsubmit=event=>{event.preventDefault();if(el('searchRequests').disabled)return;clearLinkedRequest();requestDisplayLimit=requestPageSize;busy('searchRequests',()=>refresh());};
