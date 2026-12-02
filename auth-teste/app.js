@@ -965,8 +965,7 @@ el('quoteForm').onsubmit=event=>{event.preventDefault();if(el('sendQuote').disab
   if(description.length<5)throw new InputError('Descreva o escopo e o prazo do orçamento.');
   const request=selected;
   check(await api.from('service_quotes').insert({request_id:request.id,provider_id:user.id,amount_cents,description}));
-  el('quoteAmount').value='';el('quoteDescription').value='';
-  if(selected?.id===request.id)await openConversation(request);
+  if(selected?.id===request.id){el('quoteAmount').value='';el('quoteDescription').value='';await openConversation(request);}
   message('Orçamento enviado para decisão do cliente.');
 });};
 // Do not call Supabase asynchronously while holding its auth-state callback lock.
