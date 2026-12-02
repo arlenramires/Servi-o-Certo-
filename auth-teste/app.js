@@ -877,7 +877,7 @@ el('clearRequestFilters').onclick=()=>{
   clearLinkedRequest();el('requestSearch').value='';el('requestFilter').value='all';el('requestSort').value='recent';requestDisplayLimit=requestPageSize;busy('clearRequestFilters',()=>refresh());
 };
 el('requestMore').onclick=()=>{if(el('requestMore').disabled)return;requestDisplayLimit+=requestPageSize;busy('requestMore',()=>refresh());};
-el('requestCollapse').onclick=()=>{requestDisplayLimit=requestPageSize;busy('requestCollapse',()=>refresh());};
+el('requestCollapse').onclick=()=>{if(el('requestCollapse').disabled)return;requestDisplayLimit=requestPageSize;busy('requestCollapse',()=>refresh());};
 el('copyRequestCodes').onclick=async()=>{
   const button=el('copyRequestCodes');button.disabled=true;
   try {await copyText(exportableRequests.map(request=>request.id).join('\n'));message(`${exportableRequests.length} ${exportableRequests.length===1?'código copiado':'códigos copiados'} da lista filtrada.`);}
