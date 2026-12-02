@@ -338,6 +338,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 296. [Bloqueio de abertura duplicada da conversa](ENTREGA-2026-12-02-BLOQUEIO-ABERTURA-DUPLICADA-CONVERSA.md). Enquanto uma parte abre a conversa de um serviço autorizado, um segundo evento é descartado e somente uma marcação de leitura e uma carga privada chegam ao serviço; o botão permanece indisponível, a conversa fica oculta durante a espera e aparece após a resposta, sem ampliar acesso ou alterar permissões.
 
+297. [Deduplicação concorrente da conversa](ENTREGA-2026-12-02-DEDUPLICACAO-CONCORRENTE-CONVERSA.md). Quando uma atualização reabre a conversa selecionada, uma tentativa concorrente pelo cartão é descartada e somente uma marcação de leitura e uma carga privada seguem para o mesmo serviço; o estado global de espera permanece ativo, sem ampliar acesso ou alterar permissões.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
