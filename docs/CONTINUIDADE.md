@@ -328,6 +328,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 291. [Bloqueio de carregamento progressivo duplicado](ENTREGA-2026-12-02-BLOQUEIO-CARREGAMENTO-PROGRESSIVO-DUPLICADO.md). Enquanto a área autenticada carrega a próxima página de serviços, um segundo evento é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o botão permanece indisponível, a lista confirmada fica preservada durante a espera e avança exatamente uma página após a resposta, sem alterar dados ou permissões.
 
+292. [Bloqueio de recolhimento duplicado da lista](ENTREGA-2026-12-02-BLOQUEIO-RECOLHIMENTO-DUPLICADO-LISTA.md). Enquanto a área autenticada retorna a lista de serviços para a primeira página, um segundo evento é descartado e somente uma carga adicional de pedidos e mensagens não lidas chega ao serviço; o botão permanece indisponível, os itens confirmados ficam preservados durante a espera e a lista retorna exatamente ao primeiro grupo após a resposta, sem alterar dados, filtros ou permissões.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
