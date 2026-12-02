@@ -1412,6 +1412,12 @@ test('client chooses how many services to show per step without changing request
   expect(await page.evaluate(()=>window.testState.requests.map(r=>r.id))).toEqual(original);
 });
 
+test('client double page size change starts only one workspace load',async({page})=>{
+  await login(page);await page.evaluate(()=>{for(let index=0;index<30;index++)window.testState.requests.push({id:`page-size-once-${index}`,client_id:'10000000-0000-4000-8000-000000000001',provider_id:'provider-id',profession:'Eletricista',description:`Serviço por quantidade única ${index}`,status:'aceito',city:'Manaus',state:'AM',created_at:new Date(Date.UTC(2026,9,22,14,index)).toISOString()});});await page.locator('#refresh').click();await expect(page.locator('#requests .service')).toHaveCount(10);
+  await page.evaluate(()=>{const select=document.querySelector('#requestPageSize');select.value='25';let release;window.testState.delayServiceRequestsSelect=new Promise(resolve=>{release=resolve;});window.releaseServiceRequestsSelect=release;select.dispatchEvent(new Event('change'));select.dispatchEvent(new Event('change'));});await expect(page.locator('#requestPageSize')).toBeDisabled();await expect(page.locator('#requestPageSize')).toHaveValue('25');await expect(page.locator('#requests .service')).toHaveCount(10);expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.table==='service_requests'&&call.operation==='select'))).toHaveLength(3);expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='unread_service_message_counts'))).toHaveLength(3);
+  await page.evaluate(()=>window.releaseServiceRequestsSelect());await expect(page.locator('#requestPageSize')).toBeEnabled();await expect(page.locator('#requests .service')).toHaveCount(25);await expect(page.locator('#requestMore')).toHaveText('Mostrar mais (5 restantes)');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.table==='service_requests'&&call.operation==='select'))).toHaveLength(3);expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='unread_service_message_counts'))).toHaveLength(3);
+});
+
 test('client downloads every filtered safe summary beyond visible pagination',async({page})=>{
   await login(page);await page.evaluate(()=>{
     window.testState.requests.push({id:'summary-batch-active',profession:'Eletricista',description:'Descrição ativa que deve ficar fora',status:'aceito',city:'Manaus',state:'AM',created_at:'2026-10-25T07:00:00.000Z'});
