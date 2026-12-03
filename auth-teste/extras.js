@@ -21,8 +21,8 @@ export function createExtrasPanel({api,getContext,message,friendly,onChanged}) {
         for(const [decision,label] of [['aceito','Aceitar serviço extra'],['recusado','Recusar serviço extra']]){
           const button=node('button',label,decision==='aceito'?'':'secondary');button.type='button';decisionButtons.push(button);button.onclick=async()=>{
             if(decisionButtons.some(item=>item.disabled))return;decisionButtons.forEach(item=>{item.disabled=true;});
-            try{check(await api.rpc('decide_service_extra',{p_extra_id:extra.id,p_decision:decision}));message(decision==='aceito'?'Extra aceito e registrado. Esta ação não realizou cobrança.':'Extra recusado e registrado.');await onChanged();}
-            catch(error){message(friendly(error));}finally{decisionButtons.forEach(item=>{item.disabled=false;});}
+            try{check(await api.rpc('decide_service_extra',{p_extra_id:extra.id,p_decision:decision}));if(context.generation!==getContext().generation||getContext().selected?.id!==request.id)return;message(decision==='aceito'?'Extra aceito e registrado. Esta ação não realizou cobrança.':'Extra recusado e registrado.');await onChanged();}
+            catch(error){if(context.generation===getContext().generation&&getContext().selected?.id===request.id)message(friendly(error));}finally{decisionButtons.forEach(item=>{item.disabled=false;});}
           };article.append(button);
         }
       }
