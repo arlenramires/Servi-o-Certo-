@@ -370,6 +370,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 312. [Preservação da próxima candidatura após confirmação tardia](ENTREGA-2026-12-03-PRESERVACAO-PROXIMA-CANDIDATURA-APOS-CONFIRMACAO-TARDIA.md). Quando uma candidatura de prestador termina depois que o cliente já começou a preencher a seguinte, a confirmação registra somente a candidatura de origem sem apagar a nova profissão ou experiência e sem conceder acesso automaticamente.
 
+313. [Isolamento da confirmação de região após fim da sessão](ENTREGA-2026-12-03-ISOLAMENTO-CONFIRMACAO-REGIAO-APOS-FIM-SESSAO.md). Quando o salvamento da região do prestador termina depois do logout ou troca de sessão, a confirmação permanece vinculada à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
