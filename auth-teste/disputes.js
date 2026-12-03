@@ -26,9 +26,11 @@ export function createDisputesPanel({api,getContext,message,friendly,onChanged})
     if(context.generation!==getContext().generation||getContext().selected?.id!==current.id)return;
     el('disputeForm').reset();message('Contestação registrada para manifestação da outra parte. Nenhuma decisão ou cobrança foi realizada.');await onChanged();
   }catch(error){message(friendly(error));}finally{button.disabled=false;}};
-  el('disputeResponseForm').onsubmit=async event=>{event.preventDefault();const current=dispute,button=el('respondDispute');if(!current||button.disabled)return;button.disabled=true;try{
+  el('disputeResponseForm').onsubmit=async event=>{event.preventDefault();const context=getContext(),current=dispute,currentRequest=request,button=el('respondDispute');if(!current||!currentRequest||button.disabled)return;button.disabled=true;try{
     const response=el('disputeResponse').value.trim();if(response.length<20)return message('Escreva uma resposta com pelo menos 20 caracteres.');
-    check(await api.rpc('respond_service_dispute',{p_dispute_id:current.id,p_response:response}));el('disputeResponseForm').reset();message('Manifestação registrada. A contestação ainda depende de análise administrativa.');await onChanged();
+    check(await api.rpc('respond_service_dispute',{p_dispute_id:current.id,p_response:response}));
+    if(context.generation!==getContext().generation||getContext().selected?.id!==currentRequest.id)return;
+    el('disputeResponseForm').reset();message('Manifestação registrada. A contestação ainda depende de análise administrativa.');await onChanged();
   }catch(error){message(friendly(error));}finally{button.disabled=false;}};
   return {load,reset};
 }
