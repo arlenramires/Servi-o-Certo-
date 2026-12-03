@@ -366,6 +366,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 310. [Preservação do motivo após cancelamento tardio](ENTREGA-2026-12-03-PRESERVACAO-MOTIVO-CANCELAMENTO-TARDIO.md). Quando um cancelamento termina depois que o cliente já começou a cancelar outro serviço, a confirmação permanece vinculada ao pedido de origem sem fechar o formulário atual nem apagar o novo motivo digitado; nenhuma taxa é criada ou avaliada automaticamente.
 
+311. [Preservação do próximo pedido após confirmação tardia](ENTREGA-2026-12-03-PRESERVACAO-PROXIMO-PEDIDO-APOS-CONFIRMACAO-TARDIA.md). Quando a criação de um pedido termina depois que o cliente já começou a preencher o seguinte, a confirmação registra somente o pedido de origem sem apagar profissão, descrição, região, horário ou urgência do novo rascunho.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
