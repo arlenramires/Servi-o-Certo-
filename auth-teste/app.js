@@ -876,9 +876,9 @@ el('areaForm').onsubmit=event=>{event.preventDefault();if(el('saveArea').disable
   await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;message('Região de atendimento atualizada.');
 });};
 el('available').onchange=()=>{if(el('available').disabled)return;busy('available',async()=>{
-  const available=el('available').checked;
-  try { if(!check(await api.rpc('set_provider_availability',{p_available:available})))throw new InputError('Somente prestadores aprovados com e-mail confirmado podem ficar disponíveis.');profile.is_available=available;await refresh(); }
-  catch(error){el('available').checked=profile?.is_available||false;throw error;}
+  const available=el('available').checked,accountId=user.id,ticket=generation;
+  try { if(!check(await api.rpc('set_provider_availability',{p_available:available})))throw new InputError('Somente prestadores aprovados com e-mail confirmado podem ficar disponíveis.');if(ticket!==generation||user?.id!==accountId)return;profile.is_available=available;await refresh(ticket); }
+  catch(error){if(ticket!==generation||user?.id!==accountId)return;el('available').checked=profile?.is_available||false;throw error;}
 });};
 el('refresh').onclick=()=>{if(el('refresh').disabled)return;busy('refresh',()=>refresh());};
 el('requestFilter').onchange=()=>{if(el('requestFilter').disabled)return;requestDisplayLimit=requestPageSize;busy('requestFilter',()=>refresh());};
