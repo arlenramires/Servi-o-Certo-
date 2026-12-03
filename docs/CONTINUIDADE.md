@@ -344,6 +344,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 299. [Preservação da conversa após envio tardio](ENTREGA-2026-12-02-PRESERVACAO-CONVERSA-APOS-ENVIO-TARDIO.md). Quando uma mensagem termina de ser enviada depois que outra conversa já foi aberta, a confirmação tardia permanece vinculada ao serviço de origem sem reabrir a conversa anterior nem apagar o novo rascunho, mantendo os contextos privados separados.
 
+300. [Preservação do rascunho de orçamento após confirmação tardia](ENTREGA-2026-12-02-PRESERVACAO-RASCUNHO-ORCAMENTO-APOS-CONFIRMACAO-TARDIA.md). Quando um orçamento termina de ser enviado depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar o valor e o escopo digitados no serviço atual, mantendo os contextos privados separados.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
