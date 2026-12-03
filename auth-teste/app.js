@@ -815,17 +815,18 @@ el('refreshApplications').onclick=()=>{if(el('refreshApplications').disabled)ret
 });};
 el('applicationForm').onsubmit=event=>{event.preventDefault();if(el('applyProvider').disabled)return;busy('applyProvider',async()=>{
   if(profile?.role!=='cliente')throw new InputError('Entre com um perfil de cliente.');
-  const professionField=el('profession'),profession=professionField.value,experienceField=el('experience'),experience=experienceField.value.trim();professionField.removeAttribute('aria-invalid');experienceField.removeAttribute('aria-invalid');
+  const professionField=el('profession'),profession=professionField.value,experienceField=el('experience'),experience=experienceField.value.trim(),accountId=user.id,ticket=generation,draft={profession:professionField.value,experience:experienceField.value};professionField.removeAttribute('aria-invalid');experienceField.removeAttribute('aria-invalid');
   if(!providerApplicationsAvailable){professionField.focus();throw new InputError('Atualize suas candidaturas antes de enviar uma nova solicitação. A profissão e a experiência foram preservadas.');}
   if(!profession){professionField.setAttribute('aria-invalid','true');professionField.focus();throw new InputError('Selecione a profissão que deseja exercer. Sua experiência foi preservada.');}
   if(experience.length>1500){experienceField.setAttribute('aria-invalid','true');experienceField.focus();throw new InputError('Resuma sua experiência em até 1500 caracteres. A profissão foi preservada e nenhuma candidatura foi enviada.');}
   const existing=providerApplications.find(application=>application.profession===profession);
   if(existing){professionField.setAttribute('aria-invalid','true');professionField.focus();throw new InputError(`Já existe uma candidatura para ${profession} (${providerApplicationStatusLabel(existing.status)}). Escolha outra profissão ou acompanhe a solicitação existente. Sua experiência foi preservada.`);}
   let reconciled=false;
-  try{check(await api.from('provider_applications').insert({user_id:user.id,profession,experience_summary:experience||null}));}
+  try{check(await api.from('provider_applications').insert({user_id:accountId,profession,experience_summary:experience||null}));}
   catch(error){
+    if(ticket!==generation||user?.id!==accountId)return;
     let applications;
-    try{applications=check(await api.from('provider_applications').select('profession,status').eq('user_id',user.id).order('created_at',{ascending:false}));}
+    try{applications=check(await api.from('provider_applications').select('profession,status').eq('user_id',accountId).order('created_at',{ascending:false}));}
     catch(readError){providerApplicationsAvailable=false;throw new InputError('Não foi possível confirmar o envio da candidatura. A profissão e a experiência foram preservadas. Atualize suas candidaturas antes de tentar novamente.');}
     showProviderApplications(applications);
     const concurrent=providerApplications.find(application=>application.profession===profession);
@@ -836,8 +837,11 @@ el('applicationForm').onsubmit=event=>{event.preventDefault();if(el('applyProvid
     if(!concurrent){professionField.focus();throw new InputError('Não foi possível enviar a candidatura. A profissão e a experiência foram preservadas. Tente novamente.');}
     reconciled=true;
   }
+  if(ticket!==generation||user?.id!==accountId)return;
   if(!reconciled)showProviderApplications([{profession,status:'pendente'},...providerApplications]);
-  professionField.value='';experienceField.value='';professionField.focus();message(reconciled?'Solicitação confirmada após verificar suas candidaturas. O acesso de prestador ainda não foi liberado.':'Solicitação enviada para análise. O acesso de prestador ainda não foi liberado.');
+  const unchanged=professionField.value===draft.profession&&experienceField.value===draft.experience;
+  if(unchanged){professionField.value='';experienceField.value='';professionField.focus();}
+  message(reconciled?'Solicitação confirmada após verificar suas candidaturas. O acesso de prestador ainda não foi liberado.':'Solicitação enviada para análise. O acesso de prestador ainda não foi liberado.');
 });};
 el('requestForm').onsubmit=event=>{event.preventDefault();if(el('createRequest').disabled)return;busy('createRequest',async()=>{
   if(profile?.role!=='cliente')throw new InputError('Entre com um perfil de cliente.');
