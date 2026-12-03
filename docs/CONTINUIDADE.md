@@ -352,6 +352,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 303. [Preservação do rascunho de contestação após confirmação tardia](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-CONTESTACAO-APOS-CONFIRMACAO-TARDIA.md). Quando uma contestação termina de ser registrada depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar categoria e relato digitados no serviço atual, mantendo os contextos privados separados e sem produzir decisão administrativa ou cobrança.
 
+304. [Preservação do rascunho de manifestação após confirmação tardia](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-MANIFESTACAO-APOS-CONFIRMACAO-TARDIA.md). Quando uma manifestação de contestação termina de ser registrada depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar a resposta digitada no serviço atual, mantendo os contextos privados separados e sem produzir decisão administrativa ou cobrança.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
