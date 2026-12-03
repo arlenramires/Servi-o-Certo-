@@ -4,7 +4,8 @@ export function createExecutionPanel({api,getContext,message,friendly,onChanged}
   let serial=0;
   function reset(){++serial;el('executionSection').hidden=true;el('execution').replaceChildren();el('ratingForm').hidden=true;el('ratingForm').reset();}
   async function action(rpc,request,success,args={}){
-    try{check(await api.rpc(rpc,{p_request_id:request.id,...args}));message(success);await onChanged();}catch(error){message(friendly(error));}
+    const context=getContext(),isCurrent=()=>context.generation===getContext().generation&&getContext().selected?.id===request.id;
+    try{check(await api.rpc(rpc,{p_request_id:request.id,...args}));if(!isCurrent())return;message(success);await onChanged();}catch(error){if(isCurrent())message(friendly(error));}
   }
   async function load(request){
     const ticket=++serial,context=getContext();el('executionSection').hidden=false;
