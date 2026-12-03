@@ -33,7 +33,9 @@ export function createInspectionsPanel({api,getContext,message,friendly,onChange
     if(fee===null)return message('Informe um valor positivo com até duas casas decimais.');
     if(purpose.length<20)return message('Explique a finalidade da vistoria com pelo menos 20 caracteres.');
     if(!scheduled||Number.isNaN(scheduled.valueOf())||scheduled<=new Date())return message('Escolha uma data futura para a vistoria.');
-    check(await api.rpc('propose_service_inspection',{p_request_id:current.id,p_fee_cents:fee,p_scheduled_for:scheduled.toISOString(),p_purpose:purpose}));el('inspectionForm').reset();message('Proposta de vistoria enviada. Nenhuma cobrança ou confirmação foi criada.');await onChanged();
+    check(await api.rpc('propose_service_inspection',{p_request_id:current.id,p_fee_cents:fee,p_scheduled_for:scheduled.toISOString(),p_purpose:purpose}));
+    if(context.generation!==getContext().generation||getContext().selected?.id!==current.id)return;
+    el('inspectionForm').reset();message('Proposta de vistoria enviada. Nenhuma cobrança ou confirmação foi criada.');await onChanged();
   }catch(error){message(friendly(error));}finally{button.disabled=false;}};
   return {load,reset};
 }
