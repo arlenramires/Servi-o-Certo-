@@ -22,7 +22,9 @@ export function createDisputesPanel({api,getContext,message,friendly,onChanged})
   el('disputeForm').onsubmit=async event=>{event.preventDefault();const context=getContext(),current=request,button=el('openDispute');if(!current||!context.user||button.disabled)return;button.disabled=true;try{
     const category=el('disputeCategory').value,description=el('disputeDescription').value.trim();
     if(!category||description.length<20)return message('Descreva a contestação com pelo menos 20 caracteres.');
-    check(await api.rpc('open_service_dispute',{p_request_id:current.id,p_category:category,p_description:description}));el('disputeForm').reset();message('Contestação registrada para manifestação da outra parte. Nenhuma decisão ou cobrança foi realizada.');await onChanged();
+    check(await api.rpc('open_service_dispute',{p_request_id:current.id,p_category:category,p_description:description}));
+    if(context.generation!==getContext().generation||getContext().selected?.id!==current.id)return;
+    el('disputeForm').reset();message('Contestação registrada para manifestação da outra parte. Nenhuma decisão ou cobrança foi realizada.');await onChanged();
   }catch(error){message(friendly(error));}finally{button.disabled=false;}};
   el('disputeResponseForm').onsubmit=async event=>{event.preventDefault();const current=dispute,button=el('respondDispute');if(!current||button.disabled)return;button.disabled=true;try{
     const response=el('disputeResponse').value.trim();if(response.length<20)return message('Escreva uma resposta com pelo menos 20 caracteres.');
