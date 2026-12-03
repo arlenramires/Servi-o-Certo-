@@ -8,9 +8,11 @@ export function createCancellationPanel({api,getContext,message,friendly,onChang
     };return button;
   }
   el('closeCancellation').onclick=reset;
-  el('cancellationForm').onsubmit=async event=>{event.preventDefault();if(!target||el('confirmCancellation').disabled)return;el('confirmCancellation').disabled=true;try{
-    const replacement=check(await api.rpc('cancel_service_before_start',{p_request_id:target.id,p_reason:el('cancellationReason').value.trim()}));
+  el('cancellationForm').onsubmit=async event=>{event.preventDefault();if(!target||el('confirmCancellation').disabled)return;el('confirmCancellation').disabled=true;
+    const current=target,context=getContext(),isCurrent=()=>context.generation===getContext().generation&&context.selected?.id===getContext().selected?.id&&target?.id===current.id;try{
+    const replacement=check(await api.rpc('cancel_service_before_start',{p_request_id:current.id,p_reason:el('cancellationReason').value.trim()}));
+    if(!isCurrent())return;
     reset();message(replacement?'Cancelamento registrado e novo chamado criado para outro profissional. Nenhuma taxa foi cobrada.':'Pedido cancelado. Nenhuma taxa foi cobrada ou avaliada nesta etapa.');await onChanged();
-  }catch(error){message(friendly(error));}finally{el('confirmCancellation').disabled=false;}};
+  }catch(error){if(isCurrent())message(friendly(error));}finally{el('confirmCancellation').disabled=false;}};
   return {buttonFor,reset};
 }
