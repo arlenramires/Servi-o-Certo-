@@ -95,7 +95,9 @@ export function createExecutionPanel({api,getContext,message,friendly,onChanged}
     const mine=ratings.some(r=>r.reviewer_id===context.user.id);el('ratingForm').hidden=request.status!=='concluido'||mine;
   }
   el('ratingForm').onsubmit=async event=>{event.preventDefault();const context=getContext(),request=context.selected,button=el('saveRating');if(!request||button.disabled)return;button.disabled=true;try{
-    check(await api.rpc('rate_completed_service',{p_request_id:request.id,p_score:Number(el('ratingScore').value),p_comment:el('ratingComment').value.trim()||null}));message('Avaliação registrada e protegida contra alteração.');await onChanged();
-  }catch(error){message(friendly(error));}finally{button.disabled=false;}};
+    check(await api.rpc('rate_completed_service',{p_request_id:request.id,p_score:Number(el('ratingScore').value),p_comment:el('ratingComment').value.trim()||null}));
+    if(context.generation!==getContext().generation||getContext().selected?.id!==request.id)return;
+    message('Avaliação registrada e protegida contra alteração.');await onChanged();
+  }catch(error){if(context.generation===getContext().generation&&getContext().selected?.id===request.id)message(friendly(error));}finally{button.disabled=false;}};
   return {load,reset};
 }
