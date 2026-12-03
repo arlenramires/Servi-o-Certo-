@@ -360,6 +360,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 307. [Preservação do rascunho após decisão tardia de reagendamento](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-REAGENDAMENTO-APOS-DECISAO-TARDIA.md). Quando uma decisão de reagendamento termina depois que outro serviço já foi aberto, a confirmação permanece vinculada ao serviço de origem sem apagar nova data e motivo digitados na conversa atual; a retirada tardia da proposta recebe a mesma proteção de contexto.
 
+308. [Preservação do rascunho após decisão tardia de serviço extra](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-EXTRA-APOS-DECISAO-TARDIA.md). Quando uma decisão de serviço extra termina depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar a mensagem digitada no serviço atual e sem criar cobrança.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
