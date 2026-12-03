@@ -348,6 +348,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 301. [Preservação do rascunho de serviço extra após confirmação tardia](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-EXTRA-APOS-CONFIRMACAO-TARDIA.md). Quando uma proposta de serviço extra termina de ser enviada depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar o valor e a descrição digitados no serviço atual, mantendo os contextos privados separados e sem criar cobrança.
 
+302. [Preservação do rascunho de vistoria após confirmação tardia](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-VISTORIA-APOS-CONFIRMACAO-TARDIA.md). Quando uma proposta de vistoria termina de ser enviada depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar finalidade, data e valor digitados no serviço atual, mantendo os contextos privados separados e sem confirmar agendamento ou criar cobrança.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
