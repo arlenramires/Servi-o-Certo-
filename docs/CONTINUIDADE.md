@@ -362,6 +362,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 308. [Preservação do rascunho após decisão tardia de serviço extra](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-EXTRA-APOS-DECISAO-TARDIA.md). Quando uma decisão de serviço extra termina depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar a mensagem digitada no serviço atual e sem criar cobrança.
 
+309. [Preservação do rascunho após decisão tardia de vistoria](ENTREGA-2026-12-03-PRESERVACAO-RASCUNHO-VISTORIA-APOS-DECISAO-TARDIA.md). Quando uma decisão de vistoria termina depois que outra conversa já foi aberta, a confirmação permanece vinculada ao serviço de origem sem apagar a mensagem digitada no serviço atual e sem criar cobrança ou confirmar agendamento.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
