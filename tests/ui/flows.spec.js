@@ -720,6 +720,12 @@ test('client double action changes an open request urgency only once',async({pag
   await page.evaluate(()=>window.releaseSetRequestUrgency());await expect(page.locator('#status')).toContainText('marcado como urgente');await expect(card).toContainText('Atendimento urgente');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_request_urgency').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_urgent:true}]);
 });
 
+test('late request urgency update does not overwrite an ended session',async({page})=>{
+  await login(page);await page.locator('#serviceProfession').selectOption('Eletricista');await page.locator('#description').fill('Reparo no quadro elétrico da residência.');await page.locator('#createRequest').click();
+  const card=page.locator('#requests .service').first(),button=card.getByRole('button',{name:'Marcar como urgente'});await page.evaluate(()=>{window.testState.delaySetRequestUrgency=new Promise(resolve=>{window.releaseSetRequestUrgency=resolve;});[...document.querySelectorAll('#requests .service button')].find(item=>item.textContent==='Marcar como urgente').click();});await expect(button).toBeDisabled();
+  await page.locator('#logout').click();await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();await expect(page.locator('#status')).toHaveText('Sessão encerrada.');await page.evaluate(()=>window.releaseSetRequestUrgency());await expect(page.locator('#status')).toHaveText('Sessão encerrada.');await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='set_request_urgency').map(call=>call.args))).toEqual([{p_request_id:expect.any(String),p_urgent:true}]);expect(await page.evaluate(()=>window.testState.requests[0].is_urgent)).toBe(true);
+});
+
 test('client corrects a past schedule then removes it while a request remains open',async({page})=>{
   await login(page);await page.locator('#serviceProfession').selectOption('Pintor');await page.locator('#description').fill('Pintura da sala com preferência de horário para atendimento.');await page.locator('#createRequest').click();
   const card=page.locator('#requests .service').first(),schedule=card.getByLabel('Horário preferido');

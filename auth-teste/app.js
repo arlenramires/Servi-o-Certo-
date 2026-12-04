@@ -497,10 +497,12 @@ async function refresh(ticket=generation) {
         message('Profissão do pedido atualizada. A busca considera agora a nova especialidade.');
       }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{saveProfession.disabled=false;}};
       const urgency=text('button',r.is_urgent?'Remover urgência':'Marcar como urgente','secondary');urgency.type='button';
-      urgency.onclick=async()=>{if(urgency.disabled)return;urgency.disabled=true;try{
+      urgency.onclick=async()=>{if(urgency.disabled)return;urgency.disabled=true;const accountId=user.id,ticket=generation;try{
         const next=!r.is_urgent;check(await api.rpc('set_request_urgency',{p_request_id:r.id,p_urgent:next}));
-        message(next?'Pedido marcado como urgente. Prestadores elegíveis verão a prioridade.':'Urgência removida. O pedido continua disponível normalmente.');await refresh();
-      }catch(error){message(friendly(error));}finally{urgency.disabled=false;}};
+        if(ticket!==generation||user?.id!==accountId)return;
+        await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
+        message(next?'Pedido marcado como urgente. Prestadores elegíveis verão a prioridade.':'Urgência removida. O pedido continua disponível normalmente.');
+      }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{urgency.disabled=false;}};
       const scheduleLabel=text('label','Horário preferido');scheduleLabel.htmlFor='request-schedule-'+r.id;
       const schedule=document.createElement('input');schedule.type='datetime-local';schedule.id=scheduleLabel.htmlFor;
       schedule.addEventListener('input',()=>schedule.removeAttribute('aria-invalid'));
