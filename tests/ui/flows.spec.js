@@ -1026,6 +1026,10 @@ test('provider declines an opportunity without removing it for others',async({pa
   await expect(page.locator('#status')).toContainText('Outros profissionais ainda podem aceitá-lo');await expect(page.locator('#opportunities')).toContainText('Nenhum chamado compatível');
   expect(await page.evaluate(()=>({declined:window.testState.declinedRequests,call:window.testState.calls.find(c=>c.rpc==='decline_request').args}))).toEqual({declined:['open-request'],call:{p_request_id:'open-request'}});
 });
+test('late opportunity decline does not overwrite an ended session',async({page})=>{
+  await page.addInitScript(()=>window.testRole='prestador');await login(page);await page.evaluate(()=>{window.testState.delayDeclineRequest=new Promise(resolve=>{window.releaseDeclineRequest=resolve;});[...document.querySelectorAll('#opportunities button')].find(item=>item.textContent==='Não tenho interesse').click();});await expect(page.getByRole('button',{name:'Não tenho interesse'})).toBeDisabled();
+  await page.locator('#logout').click();await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();await expect(page.locator('#status')).toHaveText('Sessão encerrada.');await page.evaluate(()=>window.releaseDeclineRequest());await expect(page.locator('#status')).toHaveText('Sessão encerrada.');await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.rpc==='decline_request').map(call=>call.args))).toEqual([{p_request_id:'open-request'}]);expect(await page.evaluate(()=>window.testState.declinedRequests)).toEqual(['open-request']);
+});
 test('provider restores a personally hidden opportunity',async({page})=>{
   await page.addInitScript(()=>window.testRole='prestador');await login(page);await page.getByRole('button',{name:'Não tenho interesse'}).click();
   await expect(page.getByRole('heading',{name:'Ocultados por você'})).toBeVisible();await page.getByRole('button',{name:'Mostrar novamente'}).click();

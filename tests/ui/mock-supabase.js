@@ -51,6 +51,7 @@ export function createClient(){return {
     if(name==='mark_conversation_read'&&state.delayMarkConversationRead)await state.delayMarkConversationRead;
     if(name==='set_provider_availability'&&state.delaySetProviderAvailability)await state.delaySetProviderAvailability;
     if(name==='accept_request'&&state.delayAcceptRequest)await state.delayAcceptRequest;
+    if(name==='decline_request'&&state.delayDeclineRequest)await state.delayDeclineRequest;
     if(name==='start_service'&&state.delayStartService)await state.delayStartService;
     if(name==='request_service_completion'&&state.delayRequestServiceCompletion)await state.delayRequestServiceCompletion;
     if(name==='confirm_service_completion'&&state.delayConfirmServiceCompletion)await state.delayConfirmServiceCompletion;

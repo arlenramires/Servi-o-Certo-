@@ -578,11 +578,12 @@ async function refresh(ticket=generation) {
         await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
         message(accepted?'Chamado aceito. Combine o orçamento na conversa.':'O chamado não está mais disponível ou você não atende aos requisitos.');
       }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{button.disabled=false;decline.disabled=false;}};
-      decline.onclick=async()=>{if(button.disabled&&decline.disabled)return;button.disabled=true;decline.disabled=true;try{
+      decline.onclick=async()=>{if(button.disabled&&decline.disabled)return;button.disabled=true;decline.disabled=true;const accountId=user.id,ticket=generation;try{
         const declined=check(await api.rpc('decline_request',{p_request_id:r.request_id}));
+        if(ticket!==generation||user?.id!==accountId)return;
+        await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
         message(declined?'Chamado removido da sua lista. Outros profissionais ainda podem aceitá-lo.':'O chamado não está mais disponível ou você não atende aos requisitos.');
-        await refresh();
-      }catch(error){message(friendly(error));}finally{button.disabled=false;decline.disabled=false;}};
+      }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{button.disabled=false;decline.disabled=false;}};
       el('opportunities').append(card);
     }
     if(declinedRequests.length)el('opportunities').append(text('h4','Ocultados por você'));
