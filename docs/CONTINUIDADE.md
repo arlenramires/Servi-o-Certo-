@@ -384,6 +384,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 319. [Isolamento da atualização de urgência após fim da sessão](ENTREGA-2026-12-04-ISOLAMENTO-ATUALIZACAO-URGENCIA-APOS-FIM-SESSAO.md). Quando a alteração da urgência de um pedido aberto termina depois do logout ou troca de sessão, a confirmação permanece vinculada à conta de origem e não atualiza a área privada nem substitui a mensagem de sessão encerrada.
 
+320. [Isolamento da atualização de horário após fim da sessão](ENTREGA-2026-12-04-ISOLAMENTO-ATUALIZACAO-HORARIO-APOS-FIM-SESSAO.md). Quando a alteração do horário preferido de um pedido aberto termina depois do logout ou troca de sessão, a confirmação permanece vinculada à conta de origem e não atualiza a área privada nem substitui a mensagem de sessão encerrada.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
