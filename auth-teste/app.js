@@ -535,15 +535,17 @@ async function refresh(ticket=generation) {
       const requestState=document.createElement('input');requestState.id=stateLabel.htmlFor;requestState.maxLength=2;requestState.value=r.state;
       requestState.addEventListener('input',event=>{event.currentTarget.value=event.currentTarget.value.toUpperCase();event.currentTarget.removeAttribute('aria-invalid');});
       const saveLocation=text('button','Atualizar região','secondary');saveLocation.type='button';
-      saveLocation.onclick=async()=>{if(saveLocation.disabled)return;saveLocation.disabled=true;try{
+      saveLocation.onclick=async()=>{if(saveLocation.disabled)return;saveLocation.disabled=true;const accountId=user.id,ticket=generation;try{
         const city=requestCity.value.trim(),state=requestState.value.trim().toUpperCase();
         requestCity.removeAttribute('aria-invalid');
         if(city.length<2||city.length>100){requestCity.setAttribute('aria-invalid','true');requestCity.focus();throw new InputError('Informe uma cidade com 2 a 100 caracteres. A UF foi preservada.');}
         requestState.removeAttribute('aria-invalid');
         if(!/^[A-Z]{2}$/.test(state)||!validBrazilianStates.has(state)){requestState.setAttribute('aria-invalid','true');requestState.focus();throw new InputError('Informe uma UF brasileira válida. A cidade foi preservada.');}
         check(await api.rpc('set_open_request_location',{p_request_id:r.id,p_city:city,p_state:state}));
-        message('Região do pedido atualizada. A busca considera agora a nova cidade e UF.');await refresh();
-      }catch(error){message(friendly(error));}finally{saveLocation.disabled=false;}};
+        if(ticket!==generation||user?.id!==accountId)return;
+        await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
+        message('Região do pedido atualizada. A busca considera agora a nova cidade e UF.');
+      }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{saveLocation.disabled=false;}};
       card.append(professionLabel,requestProfession,saveProfession,urgency,scheduleLabel,schedule,saveSchedule,descriptionLabel,description,saveDescription,cityLabel,requestCity,stateLabel,requestState,saveLocation);
     }
     const count=unread.get(r.id)||0;if(count)card.append(text('strong',count+' nova'+(count===1?' mensagem':'s mensagens'),'unread-count'));
