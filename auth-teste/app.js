@@ -615,20 +615,21 @@ async function openConversation(request) {
   if(conversationLoads.has(request.id))return;
   conversationLoads.add(request.id);
   try {
-    const ticket=generation, conversationTicket=++conversationGeneration;
+    const ticket=generation, accountId=user.id, conversationTicket=++conversationGeneration;
     if(selected?.id!==request.id){
       for(const id of ['message','quoteAmount','quoteDescription'])el(id).value='';
       el('conversation').hidden=true;
       el('inspectionSection').hidden=true;
     }
     check(await api.rpc('mark_conversation_read',{p_request_id:request.id}));
+    if(ticket!==generation||user?.id!==accountId||conversationTicket!==conversationGeneration)return;
     document.querySelector(`[data-request="${CSS.escape(request.id)}"] .unread-count`)?.remove();
     const results=await Promise.all([
       api.from('service_messages').select('id,sender_id,body,created_at').eq('request_id',request.id).order('created_at',{ascending:true}).limit(200),
       api.from('service_quotes').select('id,request_id,provider_id,amount_cents,description,status,created_at').eq('request_id',request.id).order('created_at',{ascending:false}).limit(100),
       api.from('service_quote_decisions').select('quote_id,decision,created_at').eq('request_id',request.id).order('created_at',{ascending:false}).limit(200)
     ]);
-    if(ticket!==generation||conversationTicket!==conversationGeneration)return;
+    if(ticket!==generation||user?.id!==accountId||conversationTicket!==conversationGeneration)return;
     const [messages,quotes,decisions]=results.map(r=>check(r)||[]);
     selected=request;el('conversation').hidden=false;el('selectedRequest').textContent=request.profession+' · '+request.id;
     el('messages').replaceChildren();
