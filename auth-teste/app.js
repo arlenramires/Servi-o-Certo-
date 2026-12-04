@@ -521,11 +521,13 @@ async function refresh(ticket=generation) {
       const description=document.createElement('textarea');description.id=descriptionLabel.htmlFor;description.minLength=10;description.maxLength=3000;description.rows=3;description.value=r.description;
       description.addEventListener('input',()=>description.removeAttribute('aria-invalid'));
       const saveDescription=text('button','Atualizar descrição','secondary');saveDescription.type='button';
-      saveDescription.onclick=async()=>{if(saveDescription.disabled)return;saveDescription.disabled=true;try{
+      saveDescription.onclick=async()=>{if(saveDescription.disabled)return;saveDescription.disabled=true;const accountId=user.id,ticket=generation;try{
         const next=description.value.trim();description.removeAttribute('aria-invalid');if(next.length<10||next.length>3000){description.setAttribute('aria-invalid','true');description.focus();throw new InputError('Descreva o serviço com 10 a 3000 caracteres. O pedido foi preservado.');}
         check(await api.rpc('set_open_request_description',{p_request_id:r.id,p_description:next}));
-        message('Descrição do pedido atualizada. O chamado continua disponível.');await refresh();
-      }catch(error){message(friendly(error));}finally{saveDescription.disabled=false;}};
+        if(ticket!==generation||user?.id!==accountId)return;
+        await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
+        message('Descrição do pedido atualizada. O chamado continua disponível.');
+      }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{saveDescription.disabled=false;}};
       const cityLabel=text('label','Cidade do pedido');cityLabel.htmlFor='request-city-'+r.id;
       const requestCity=document.createElement('input');requestCity.id=cityLabel.htmlFor;requestCity.minLength=2;requestCity.maxLength=100;requestCity.value=r.city;
       requestCity.addEventListener('input',()=>requestCity.removeAttribute('aria-invalid'));
