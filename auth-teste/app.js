@@ -508,13 +508,15 @@ async function refresh(ticket=generation) {
       schedule.addEventListener('input',()=>schedule.removeAttribute('aria-invalid'));
       if(r.scheduled_for){const date=new Date(r.scheduled_for);if(!Number.isNaN(date.getTime()))schedule.value=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
       const saveSchedule=text('button','Atualizar horário','secondary');saveSchedule.type='button';
-      saveSchedule.onclick=async()=>{if(saveSchedule.disabled)return;saveSchedule.disabled=true;try{
+      saveSchedule.onclick=async()=>{if(saveSchedule.disabled)return;saveSchedule.disabled=true;const accountId=user.id,ticket=generation;try{
         const next=schedule.value?new Date(schedule.value).toISOString():null;
         schedule.removeAttribute('aria-invalid');
         if(next&&new Date(next)<=new Date()){schedule.setAttribute('aria-invalid','true');schedule.focus();throw new InputError('Escolha um horário futuro. O pedido foi preservado.');}
         check(await api.rpc('set_open_request_schedule',{p_request_id:r.id,p_scheduled_for:next}));
-        message(next?'Horário preferido atualizado. Prestadores elegíveis verão a nova preferência.':'Horário preferido removido. O pedido continua aberto.');await refresh();
-      }catch(error){message(friendly(error));}finally{saveSchedule.disabled=false;}};
+        if(ticket!==generation||user?.id!==accountId)return;
+        await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
+        message(next?'Horário preferido atualizado. Prestadores elegíveis verão a nova preferência.':'Horário preferido removido. O pedido continua aberto.');
+      }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{saveSchedule.disabled=false;}};
       const descriptionLabel=text('label','Descrição do pedido');descriptionLabel.htmlFor='request-description-'+r.id;
       const description=document.createElement('textarea');description.id=descriptionLabel.htmlFor;description.minLength=10;description.maxLength=3000;description.rows=3;description.value=r.description;
       description.addEventListener('input',()=>description.removeAttribute('aria-invalid'));
