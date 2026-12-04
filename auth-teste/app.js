@@ -489,11 +489,13 @@ async function refresh(ticket=generation) {
       for(const option of el('serviceProfession').options)if(option.value)requestProfession.add(new Option(option.textContent,option.value));
       requestProfession.value=r.profession;
       const saveProfession=text('button','Atualizar profissão','secondary');saveProfession.type='button';
-      saveProfession.onclick=async()=>{if(saveProfession.disabled)return;saveProfession.disabled=true;try{
+      saveProfession.onclick=async()=>{if(saveProfession.disabled)return;saveProfession.disabled=true;const accountId=user.id,ticket=generation;try{
         const profession=requestProfession.value;if(!profession)throw new InputError('Escolha uma profissão disponível no catálogo.');
         check(await api.rpc('set_open_request_profession',{p_request_id:r.id,p_profession:profession}));
-        message('Profissão do pedido atualizada. A busca considera agora a nova especialidade.');await refresh();
-      }catch(error){message(friendly(error));}finally{saveProfession.disabled=false;}};
+        if(ticket!==generation||user?.id!==accountId)return;
+        await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;
+        message('Profissão do pedido atualizada. A busca considera agora a nova especialidade.');
+      }catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{saveProfession.disabled=false;}};
       const urgency=text('button',r.is_urgent?'Remover urgência':'Marcar como urgente','secondary');urgency.type='button';
       urgency.onclick=async()=>{if(urgency.disabled)return;urgency.disabled=true;try{
         const next=!r.is_urgent;check(await api.rpc('set_request_urgency',{p_request_id:r.id,p_urgent:next}));
