@@ -661,11 +661,13 @@ function renderQuotes(request,quotes,decisions) {
         button.onclick=async()=>{
           if([...item.querySelectorAll('button')].every(action=>action.disabled))return;
           item.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+          const accountId=user.id,ticket=generation;
           try {
-            check(await api.from('service_quote_decisions').insert({quote_id:quote.id,request_id:request.id,decided_by:user.id,decision:value}));
-            if(selected?.id!==request.id)return;
-            await openConversation(request);message(value==='aceita'?'Orçamento aceito e registrado. Ainda não houve pagamento.':'Orçamento recusado. O prestador pode enviar uma nova proposta.');
-          }catch(error){message(error?.code==='23505'?'Já existe uma decisão para este orçamento ou outro já foi aceito. Atualize o serviço.':friendly(error));}
+            check(await api.from('service_quote_decisions').insert({quote_id:quote.id,request_id:request.id,decided_by:accountId,decision:value}));
+            if(ticket!==generation||user?.id!==accountId||selected?.id!==request.id)return;
+            await openConversation(request);if(ticket!==generation||user?.id!==accountId||selected?.id!==request.id)return;
+            message(value==='aceita'?'Orçamento aceito e registrado. Ainda não houve pagamento.':'Orçamento recusado. O prestador pode enviar uma nova proposta.');
+          }catch(error){if(ticket===generation&&user?.id===accountId)message(error?.code==='23505'?'Já existe uma decisão para este orçamento ou outro já foi aceito. Atualize o serviço.':friendly(error));}
           finally{item.querySelectorAll('button').forEach(b=>{b.disabled=false;});}
         };
         item.append(button);
