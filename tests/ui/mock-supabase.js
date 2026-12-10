@@ -67,6 +67,7 @@ export function createClient(){return {
     if(name==='cancel_service_reschedule'&&state.delayCancelServiceReschedule)await state.delayCancelServiceReschedule;
     if(name==='set_provider_eta'&&state.delaySetProviderEta)await state.delaySetProviderEta;
     if(name==='propose_service_extra'&&state.delayProposeServiceExtra)await state.delayProposeServiceExtra;
+    if(name==='propose_service_extra'&&state.proposeServiceExtraError)return {data:null,error:state.proposeServiceExtraError};
     if(name==='decide_service_extra'&&state.delayDecideServiceExtra)await state.delayDecideServiceExtra;
     if(name==='open_service_dispute'&&state.delayOpenServiceDispute)await state.delayOpenServiceDispute;
     if(name==='respond_service_dispute'&&state.delayRespondServiceDispute)await state.delayRespondServiceDispute;
