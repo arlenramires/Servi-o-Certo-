@@ -398,6 +398,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 326. [Isolamento da falha de envio de mensagem após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-MENSAGEM-APOS-FIM-SESSAO.md). Quando uma falha no envio de mensagem termina depois do logout ou troca de sessão, o retorno permanece vinculado à conta e à geração de origem, sem substituir a tela pública nem a mensagem de sessão encerrada; confirmações válidas continuam limitadas à conversa que iniciou o envio.
 
+327. [Isolamento da confirmação de orçamento após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-CONFIRMACAO-ORCAMENTO-APOS-FIM-SESSAO.md). Quando o envio de um orçamento termina depois do logout ou troca de sessão, a confirmação permanece vinculada à conta, geração e serviço de origem, sem reabrir conteúdo privado nem substituir a mensagem de sessão encerrada; na sessão válida, a recarga e a confirmação também exigem o mesmo contexto.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
