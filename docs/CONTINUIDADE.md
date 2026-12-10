@@ -404,6 +404,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 329. [Isolamento da falha de proposta de acordo após troca de conversa](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-PROPOSTA-ACORDO-APOS-TROCA-CONVERSA.md). Quando uma proposta de acordo falha depois que o prestador já abriu outro serviço, o erro permanece vinculado ao serviço de origem e não substitui o retorno nem apaga o rascunho da conversa atual.
 
+330. [Isolamento da falha de decisão do acordo após troca de conversa](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-DECISAO-ACORDO-APOS-TROCA-CONVERSA.md). Quando uma decisão de acordo falha depois que o cliente já abriu outro serviço, o erro permanece vinculado ao serviço de origem e não substitui o retorno nem altera a confirmação preparada na conversa atual.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
