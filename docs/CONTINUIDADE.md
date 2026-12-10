@@ -396,6 +396,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 325. [Isolamento da falha de decisão do acordo após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-DECISAO-ACORDO-APOS-FIM-SESSAO.md). Quando uma falha ao aceitar ou recusar uma versão do acordo termina depois do logout ou troca de sessão, o retorno permanece vinculado à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada; confirmações válidas também são revalidadas após a recarga privada.
 
+326. [Isolamento da falha de envio de mensagem após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-MENSAGEM-APOS-FIM-SESSAO.md). Quando uma falha no envio de mensagem termina depois do logout ou troca de sessão, o retorno permanece vinculado à conta e à geração de origem, sem substituir a tela pública nem a mensagem de sessão encerrada; confirmações válidas continuam limitadas à conversa que iniciou o envio.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
