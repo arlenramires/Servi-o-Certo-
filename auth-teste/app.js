@@ -989,9 +989,12 @@ el('quoteForm').onsubmit=event=>{event.preventDefault();if(el('sendQuote').disab
   const amount_cents=parseMoneyToCents(el('quoteAmount').value),description=el('quoteDescription').value.trim();
   if(amount_cents===null)throw new InputError('Informe um valor positivo com até duas casas decimais.');
   if(description.length<5)throw new InputError('Descreva o escopo e o prazo do orçamento.');
-  const request=selected;
-  check(await api.from('service_quotes').insert({request_id:request.id,provider_id:user.id,amount_cents,description}));
-  if(selected?.id===request.id){el('quoteAmount').value='';el('quoteDescription').value='';await openConversation(request);}
+  const request=selected,accountId=user.id,ticket=generation;
+  try{check(await api.from('service_quotes').insert({request_id:request.id,provider_id:accountId,amount_cents,description}));}
+  catch(error){if(ticket===generation&&user?.id===accountId)throw error;return;}
+  if(ticket!==generation||user?.id!==accountId||selected?.id!==request.id)return;
+  el('quoteAmount').value='';el('quoteDescription').value='';await openConversation(request);
+  if(ticket!==generation||user?.id!==accountId||selected?.id!==request.id)return;
   message('Orçamento enviado para decisão do cliente.');
 });};
 // Do not call Supabase asynchronously while holding its auth-state callback lock.
