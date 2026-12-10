@@ -73,7 +73,7 @@ export function createContractPanel({api,getContext,message,friendly}) {
             let current=getContext();if(generation!==current.generation||current.user?.id!==accountId||current.selected?.id!==nextRequest.id)return;
             await load(nextRequest,nextAcceptedQuote);current=getContext();if(generation!==current.generation||current.user?.id!==accountId||current.selected?.id!==nextRequest.id)return;
             message(decision==='aceito'?'Seu aceite desta versão foi registrado.':'Versão recusada. O prestador pode propor uma nova versão.');
-          }catch(error){const current=getContext();if(generation===current.generation&&current.user?.id===accountId)message(friendly(error));}
+          }catch(error){const current=getContext();if(generation===current.generation&&current.user?.id===accountId&&current.selected?.id===nextRequest.id)message(friendly(error));}
           finally{checkbox.disabled=false;accept.disabled=!checkbox.checked;refuse.disabled=false;}
         };
         article.append(accept,refuse);
