@@ -392,6 +392,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 323. [Isolamento da abertura de conversa após fim da sessão](ENTREGA-2026-12-04-ISOLAMENTO-ABERTURA-CONVERSA-APOS-FIM-SESSAO.md). Quando a confirmação de leitura de uma conversa termina depois do logout ou troca de sessão, a abertura permanece vinculada à conta de origem e é interrompida antes de consultar mensagens, orçamentos ou decisões privadas, sem reabrir a área autenticada.
 
+324. [Isolamento da decisão de orçamento após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-DECISAO-ORCAMENTO-APOS-FIM-SESSAO.md). Quando um aceite ou uma recusa de orçamento termina depois do logout ou troca de sessão, a decisão permanece registrada para a conta de origem, mas não reabre a conversa, não consulta conteúdo privado e não substitui a mensagem de sessão encerrada.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
