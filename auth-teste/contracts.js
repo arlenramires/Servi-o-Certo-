@@ -100,7 +100,7 @@ export function createContractPanel({api,getContext,message,friendly}) {
       let next=getContext();if(context.generation!==next.generation||next.user?.id!==accountId||next.selected?.id!==current.id)return;
       draftKey='';await load(current,quote);next=getContext();if(context.generation!==next.generation||next.user?.id!==accountId||next.selected?.id!==current.id)return;
       message('Nova versão do acordo registrada. Cada parte deve ler e dar seu aceite.');
-    }catch(error){const next=getContext();if(context.generation===next.generation&&next.user?.id===accountId)message(friendly(error));}finally{el('proposeContract').disabled=false;}
+    }catch(error){const next=getContext();if(context.generation===next.generation&&next.user?.id===accountId&&next.selected?.id===current.id)message(friendly(error));}finally{el('proposeContract').disabled=false;}
   };
   return {load,reset};
 }
