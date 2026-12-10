@@ -67,11 +67,13 @@ export function createContractPanel({api,getContext,message,friendly}) {
         for(const [button,decision] of [[accept,'aceito'],[refuse,'recusado']])button.onclick=async()=>{
           if(accept.disabled&&refuse.disabled)return;
           accept.disabled=refuse.disabled=checkbox.disabled=true;
+          const actionContext=getContext(),accountId=actionContext.user?.id,generation=actionContext.generation;
           try {
             check(await api.rpc('decide_service_contract',{p_contract_id:c.id,p_content_hash:c.content_hash,p_decision:decision}));
-            if(context.generation!==getContext().generation||getContext().selected?.id!==nextRequest.id)return;
-            await load(nextRequest,nextAcceptedQuote);message(decision==='aceito'?'Seu aceite desta versão foi registrado.':'Versão recusada. O prestador pode propor uma nova versão.');
-          }catch(error){message(friendly(error));}
+            let current=getContext();if(generation!==current.generation||current.user?.id!==accountId||current.selected?.id!==nextRequest.id)return;
+            await load(nextRequest,nextAcceptedQuote);current=getContext();if(generation!==current.generation||current.user?.id!==accountId||current.selected?.id!==nextRequest.id)return;
+            message(decision==='aceito'?'Seu aceite desta versão foi registrado.':'Versão recusada. O prestador pode propor uma nova versão.');
+          }catch(error){const current=getContext();if(generation===current.generation&&current.user?.id===accountId)message(friendly(error));}
           finally{checkbox.disabled=false;accept.disabled=!checkbox.checked;refuse.disabled=false;}
         };
         article.append(accept,refuse);
