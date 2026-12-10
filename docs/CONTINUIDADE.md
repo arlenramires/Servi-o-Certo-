@@ -394,6 +394,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 324. [Isolamento da decisão de orçamento após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-DECISAO-ORCAMENTO-APOS-FIM-SESSAO.md). Quando um aceite ou uma recusa de orçamento termina depois do logout ou troca de sessão, a decisão permanece registrada para a conta de origem, mas não reabre a conversa, não consulta conteúdo privado e não substitui a mensagem de sessão encerrada.
 
+325. [Isolamento da falha de decisão do acordo após fim da sessão](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-DECISAO-ACORDO-APOS-FIM-SESSAO.md). Quando uma falha ao aceitar ou recusar uma versão do acordo termina depois do logout ou troca de sessão, o retorno permanece vinculado à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada; confirmações válidas também são revalidadas após a recarga privada.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
