@@ -979,8 +979,10 @@ el('exportRequestsJson').onclick=()=>{
 el('messageForm').onsubmit=event=>{event.preventDefault();if(el('sendMessage').disabled)return;busy('sendMessage',async()=>{
   if(!selected||!user)throw new InputError('Selecione um serviço aceito.');
   const body=el('message').value.trim();if(!body)throw new InputError('Escreva uma mensagem.');
-  const request=selected;check(await api.from('service_messages').insert({request_id:request.id,sender_id:user.id,body}));
-  if(selected?.id===request.id){el('message').value='';await openConversation(request);}
+  const request=selected,accountId=user.id,ticket=generation;
+  try{check(await api.from('service_messages').insert({request_id:request.id,sender_id:accountId,body}));}
+  catch(error){if(ticket===generation&&user?.id===accountId)throw error;return;}
+  if(ticket===generation&&user?.id===accountId&&selected?.id===request.id){el('message').value='';await openConversation(request);}
 });};
 el('quoteForm').onsubmit=event=>{event.preventDefault();if(el('sendQuote').disabled)return;busy('sendQuote',async()=>{
   if(!selected||profile?.role!=='prestador')throw new InputError('Selecione um serviço aceito como prestador.');
