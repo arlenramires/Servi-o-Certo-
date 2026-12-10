@@ -83,7 +83,7 @@ export function createContractPanel({api,getContext,message,friendly}) {
   }
   el('addContractStage').onclick=()=>addStage();
   el('contractForm').onsubmit=async event=>{
-    event.preventDefault();if(el('proposeContract').disabled)return;const context=getContext(),current=request,quote=acceptedQuote;
+    event.preventDefault();if(el('proposeContract').disabled)return;const context=getContext(),accountId=context.user?.id,current=request,quote=acceptedQuote;
     if(!current||!quote||context.profile?.role!=='prestador')return;
     const stages=[];
     for(const row of el('contractStages').children) {
@@ -97,9 +97,10 @@ export function createContractPanel({api,getContext,message,friendly}) {
     el('proposeContract').disabled=true;
     try {
       check(await api.rpc('propose_service_contract',{p_request_id:current.id,p_starts_at:starts.toISOString(),p_ends_at:ends.toISOString(),p_responsibilities:el('contractResponsibilities').value.trim(),p_stages:stages}));
-      if(context.generation!==getContext().generation||getContext().selected?.id!==current.id)return;
-      draftKey='';await load(current,quote);message('Nova versão do acordo registrada. Cada parte deve ler e dar seu aceite.');
-    }catch(error){message(friendly(error));}finally{el('proposeContract').disabled=false;}
+      let next=getContext();if(context.generation!==next.generation||next.user?.id!==accountId||next.selected?.id!==current.id)return;
+      draftKey='';await load(current,quote);next=getContext();if(context.generation!==next.generation||next.user?.id!==accountId||next.selected?.id!==current.id)return;
+      message('Nova versão do acordo registrada. Cada parte deve ler e dar seu aceite.');
+    }catch(error){const next=getContext();if(context.generation===next.generation&&next.user?.id===accountId)message(friendly(error));}finally{el('proposeContract').disabled=false;}
   };
   return {load,reset};
 }

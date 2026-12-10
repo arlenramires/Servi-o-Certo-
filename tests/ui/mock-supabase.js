@@ -78,6 +78,7 @@ export function createClient(){return {
     if(name==='restore_request_interest'&&state.delayRestoreRequestInterest)await state.delayRestoreRequestInterest;
     if(name==='cancel_service_before_start'&&state.delayCancellation)await state.delayCancellation;
     if(name==='propose_service_contract'&&state.delayContractProposal)await state.delayContractProposal;
+    if(name==='propose_service_contract'&&state.contractProposalError)return {data:null,error:state.contractProposalError};
     if(name==='decide_service_contract'&&state.delayContractDecision)await state.delayContractDecision;
     if(name==='decide_service_contract'&&state.contractDecisionError)return {data:null,error:state.contractDecisionError};
     if(name==='unread_service_message_counts') {
