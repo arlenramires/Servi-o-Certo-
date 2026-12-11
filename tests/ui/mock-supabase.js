@@ -16,6 +16,8 @@ class Query {
   async execute(){
     state.calls.push({table:this.table,operation:this.operation,payload:this.payload,range:this.rangeBounds});
     if(this.operation==='select'&&this.table==='profiles'&&state.profileSelectError)return {data:null,error:state.profileSelectError};
+    if(this.operation==='select'&&this.table==='professions'&&state.delayProfessionsSelect)await state.delayProfessionsSelect;
+    if(this.operation==='select'&&this.table==='professions'&&state.professionsSelectError)return {data:null,error:state.professionsSelectError};
     if(this.operation==='select'&&this.table==='service_requests'&&state.delayServiceRequestsSelect)await state.delayServiceRequestsSelect;
     if(this.operation==='select'&&this.table==='service_requests'&&state.serviceRequestsSelectError)return {data:null,error:state.serviceRequestsSelectError};
     if(this.operation==='select'&&this.table==='provider_applications'&&state.delayProviderApplicationsSelect)await state.delayProviderApplicationsSelect;

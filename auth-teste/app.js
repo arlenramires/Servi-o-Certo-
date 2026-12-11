@@ -361,6 +361,7 @@ async function loadAccount(nextUser) {
   clearWorkspace(); user=nextUser; authView();
   if(!user || recovery)return;
   const accountId=user.id;
+  try{
   el('identity').textContent=user.email||'';
   const result=await api.from('profiles').select('role,full_name,is_available').eq('id',accountId).maybeSingle();
   if(ticket!==generation)return;
@@ -400,6 +401,7 @@ async function loadAccount(nextUser) {
   if(linkedRequestId)el('requestSearch').value=linkedRequestId;
   await refresh(ticket);
   if(ticket===generation&&profile?.role==='cliente'&&!providerApplicationsAvailable)message('Não foi possível carregar suas candidaturas. Seus serviços continuam disponíveis; atualize as candidaturas antes de enviar uma nova solicitação.');
+  }catch(error){if(ticket===generation&&user?.id===accountId)throw error;}
 }
 async function loadRequests(ticket) {
   const requests=[];
