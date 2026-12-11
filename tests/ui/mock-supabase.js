@@ -74,6 +74,7 @@ export function createClient(){return {
     if(name==='respond_service_dispute'&&state.delayRespondServiceDispute)await state.delayRespondServiceDispute;
     if(name==='respond_service_dispute'&&state.respondServiceDisputeError)return {data:null,error:state.respondServiceDisputeError};
     if(name==='propose_service_inspection'&&state.delayProposeServiceInspection)await state.delayProposeServiceInspection;
+    if(name==='propose_service_inspection'&&state.proposeServiceInspectionError)return {data:null,error:state.proposeServiceInspectionError};
     if(name==='decide_service_inspection'&&state.delayDecideServiceInspection)await state.delayDecideServiceInspection;
     if(name==='set_open_request_profession'&&state.delaySetOpenRequestProfession)await state.delaySetOpenRequestProfession;
     if(name==='set_open_request_description'&&state.delaySetOpenRequestDescription)await state.delaySetOpenRequestDescription;

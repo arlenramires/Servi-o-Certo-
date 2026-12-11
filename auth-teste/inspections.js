@@ -36,6 +36,6 @@ export function createInspectionsPanel({api,getContext,message,friendly,onChange
     check(await api.rpc('propose_service_inspection',{p_request_id:current.id,p_fee_cents:fee,p_scheduled_for:scheduled.toISOString(),p_purpose:purpose}));
     if(context.generation!==getContext().generation||getContext().selected?.id!==current.id)return;
     el('inspectionForm').reset();message('Proposta de vistoria enviada. Nenhuma cobrança ou confirmação foi criada.');await onChanged();
-  }catch(error){message(friendly(error));}finally{button.disabled=false;}};
+  }catch(error){const next=getContext();if(context.generation===next.generation&&next.user?.id===context.user?.id&&next.selected?.id===current.id)message(friendly(error));}finally{button.disabled=false;}};
   return {load,reset};
 }
