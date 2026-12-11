@@ -411,6 +411,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 332. [Isolamento da falha de abertura de contestação](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-ABERTURA-CONTESTACAO.md). Quando a abertura de uma contestação falha depois que o participante abriu outra conversa ou encerrou a sessão, o erro permanece vinculado ao serviço e à sessão de origem, sem substituir o retorno nem apagar o rascunho atual.
 
 333. [Isolamento da falha de manifestação em contestação](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-MANIFESTACAO-CONTESTACAO.md). Quando uma manifestação falha depois que o participante abriu outra conversa ou encerrou a sessão, o erro permanece vinculado ao serviço e à sessão de origem, sem substituir o retorno nem apagar a resposta atual.
+334. [Isolamento da falha de proposta de vistoria](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-PROPOSTA-VISTORIA.md). Quando uma proposta de vistoria falha depois que o prestador abriu outra conversa ou encerrou a sessão, o erro permanece vinculado ao serviço e à sessão de origem, sem substituir o retorno nem apagar os dados atuais.
 
 ## Próximas entregas prioritárias
 
