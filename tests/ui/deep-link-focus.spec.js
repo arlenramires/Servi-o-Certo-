@@ -95,6 +95,18 @@ test('unavailable authenticated link returns to authorized services without reve
   expect(await page.evaluate(()=>JSON.stringify(window.testState.requests))).toBe(original);
 });
 
+test('late return from a protected link does not overwrite an ended session',async({page})=>{
+  await page.goto('/auth-teste/?servico=late-return-service');await page.locator('#email').fill('teste@example.invalid');await page.locator('#password').fill('validpass123');await page.locator('#submit').click();await expect(page.locator('#workspace')).toBeVisible();await page.locator('#refresh').click();await expect(page.getByRole('button',{name:'Ver todos os serviços'})).toBeVisible();
+  await page.evaluate(()=>{window.testState.delayServiceRequestsSelect=new Promise(resolve=>{window.releaseServiceRequestsSelect=resolve;});});await page.getByRole('button',{name:'Ver todos os serviços'}).click();await expect(page.getByRole('button',{name:'Ver todos os serviços'})).toBeDisabled();await page.locator('#logout').click();await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();await expect(page.locator('#status')).toHaveText('Sessão encerrada.');
+  await page.evaluate(()=>window.releaseServiceRequestsSelect());await expect(page.locator('#status')).toHaveText('Sessão encerrada.');await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.table==='service_requests'&&call.operation==='select'))).toHaveLength(3);
+});
+
+test('late protected-link return failure does not overwrite an ended session',async({page})=>{
+  await page.goto('/auth-teste/?servico=late-return-failure-service');await page.locator('#email').fill('teste@example.invalid');await page.locator('#password').fill('validpass123');await page.locator('#submit').click();await expect(page.locator('#workspace')).toBeVisible();await page.locator('#refresh').click();await expect(page.getByRole('button',{name:'Ver todos os serviços'})).toBeVisible();
+  await page.evaluate(()=>{window.testState.serviceRequestsSelectError={code:'PGRST000',message:'Falha tardia ao retornar para a lista completa.'};window.testState.delayServiceRequestsSelect=new Promise(resolve=>{window.releaseServiceRequestsSelect=resolve;});});await page.getByRole('button',{name:'Ver todos os serviços'}).click();await expect(page.getByRole('button',{name:'Ver todos os serviços'})).toBeDisabled();await page.locator('#logout').click();await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();await expect(page.locator('#status')).toHaveText('Sessão encerrada.');
+  await page.evaluate(()=>window.releaseServiceRequestsSelect());await expect(page.locator('#status')).toHaveText('Sessão encerrada.');await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.table==='service_requests'&&call.operation==='select'))).toHaveLength(3);
+});
+
 test('unavailable authenticated link keeps its code while changing account',async({page})=>{
   await page.goto('/auth-teste/?servico=account-switch-service');
   await page.locator('#email').fill('teste@example.invalid');

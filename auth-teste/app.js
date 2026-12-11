@@ -292,7 +292,7 @@ function rejectEndedSession() {
 }
 function showAllRequestsButton() {
   const button=text('button','Ver todos os serviços','secondary');button.type='button';
-  button.onclick=async()=>{button.disabled=true;try{clearLinkedRequest();el('requestSearch').value='';requestDisplayLimit=requestPageSize;await refresh();message('Lista completa de serviços autorizados exibida.');}catch(error){message(friendly(error));}finally{button.disabled=false;}};
+  button.onclick=async()=>{if(button.disabled)return;const ticket=generation,accountId=user?.id;button.disabled=true;try{clearLinkedRequest();el('requestSearch').value='';requestDisplayLimit=requestPageSize;await refresh(ticket);if(ticket===generation&&user?.id===accountId)message('Lista completa de serviços autorizados exibida.');}catch(error){if(ticket===generation&&user?.id===accountId)message(friendly(error));}finally{button.disabled=false;}};
   return button;
 }
 function switchLinkedRequestAccountButton() {
