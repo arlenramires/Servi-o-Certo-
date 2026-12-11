@@ -31,6 +31,6 @@ export function createDisputesPanel({api,getContext,message,friendly,onChanged})
     check(await api.rpc('respond_service_dispute',{p_dispute_id:current.id,p_response:response}));
     if(context.generation!==getContext().generation||getContext().selected?.id!==currentRequest.id)return;
     el('disputeResponseForm').reset();message('Manifestação registrada. A contestação ainda depende de análise administrativa.');await onChanged();
-  }catch(error){message(friendly(error));}finally{button.disabled=false;}};
+  }catch(error){const next=getContext();if(context.generation===next.generation&&next.user?.id===context.user?.id&&next.selected?.id===currentRequest.id)message(friendly(error));}finally{button.disabled=false;}};
   return {load,reset};
 }
