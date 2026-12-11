@@ -410,6 +410,8 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 
 332. [Isolamento da falha de abertura de contestação](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-ABERTURA-CONTESTACAO.md). Quando a abertura de uma contestação falha depois que o participante abriu outra conversa ou encerrou a sessão, o erro permanece vinculado ao serviço e à sessão de origem, sem substituir o retorno nem apagar o rascunho atual.
 
+333. [Isolamento da falha de manifestação em contestação](ENTREGA-2026-12-10-ISOLAMENTO-FALHA-MANIFESTACAO-CONTESTACAO.md). Quando uma manifestação falha depois que o participante abriu outra conversa ou encerrou a sessão, o erro permanece vinculado ao serviço e à sessão de origem, sem substituir o retorno nem apagar a resposta atual.
+
 ## Próximas entregas prioritárias
 
 - Acordos: revisar texto/processo com responsável jurídico e homologar com contas confirmadas. O comprovante exportável já foi implementado, mas não tratar o arquivo, hash ou aceite como assinatura certificada ou validação jurídica.
