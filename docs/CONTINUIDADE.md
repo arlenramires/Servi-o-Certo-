@@ -418,6 +418,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 338. [Isolamento da falha tardia ao salvar região](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-REGIAO-PRESTADOR.md). Quando a atualização da região de atendimento falha depois do logout, o erro permanece vinculado à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada; confirmações válidas também revalidam a sessão antes de atualizar oportunidades.
 339. [Isolamento da reconciliação tardia de candidatura](ENTREGA-2026-12-11-ISOLAMENTO-RECONCILIACAO-CANDIDATURA.md). Quando a consulta que confirma uma candidatura incerta termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem repopular dados privados nem substituir a mensagem de sessão encerrada.
 340. [Isolamento da falha tardia ao carregar conta](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-CARREGAMENTO-CONTA.md). Quando uma consulta necessária para abrir a área autenticada falha depois do encerramento da sessão, o erro permanece vinculado à conta e à geração de origem, sem reabrir conteúdo privado nem substituir a mensagem de sessão encerrada.
+341. [Isolamento do retorno tardio de compartilhamento](ENTREGA-2026-12-11-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-LINK.md). Quando o compartilhamento nativo de um link autenticado termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
