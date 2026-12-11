@@ -848,7 +848,8 @@ el('applicationForm').onsubmit=event=>{event.preventDefault();if(el('applyProvid
     if(ticket!==generation||user?.id!==accountId)return;
     let applications;
     try{applications=check(await api.from('provider_applications').select('profession,status').eq('user_id',accountId).order('created_at',{ascending:false}));}
-    catch(readError){providerApplicationsAvailable=false;throw new InputError('Não foi possível confirmar o envio da candidatura. A profissão e a experiência foram preservadas. Atualize suas candidaturas antes de tentar novamente.');}
+    catch(readError){if(ticket!==generation||user?.id!==accountId)return;providerApplicationsAvailable=false;throw new InputError('Não foi possível confirmar o envio da candidatura. A profissão e a experiência foram preservadas. Atualize suas candidaturas antes de tentar novamente.');}
+    if(ticket!==generation||user?.id!==accountId)return;
     showProviderApplications(applications);
     const concurrent=providerApplications.find(application=>application.profession===profession);
     if(error?.code==='23505'){
