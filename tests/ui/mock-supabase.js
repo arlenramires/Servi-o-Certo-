@@ -29,6 +29,7 @@ class Query {
     if(this.operation==='insert'&&this.table==='service_quotes'&&state.delayServiceQuoteInsert)await state.delayServiceQuoteInsert;
     if(this.operation==='insert'&&this.table==='service_quote_decisions'&&state.delayServiceQuoteDecisionInsert)await state.delayServiceQuoteDecisionInsert;
     if(this.operation==='upsert'&&this.table==='provider_service_areas'&&state.delayProviderServiceAreaUpsert)await state.delayProviderServiceAreaUpsert;
+    if(this.operation==='upsert'&&this.table==='provider_service_areas'&&state.providerServiceAreaUpsertError)return {data:null,error:state.providerServiceAreaUpsertError};
     if(this.operation==='insert'){
       if(this.table==='provider_applications'&&state.applications.some(application=>application.user_id===this.payload.user_id&&application.profession===this.payload.profession))return {data:null,error:{code:'23505',message:'duplicate key value violates unique constraint'}};
       if(this.table==='provider_applications'&&state.ambiguousProviderApplicationInsert){state.ambiguousProviderApplicationInsert=false;state.applications.push({id:'application-ambiguous',created_at:new Date().toISOString(),status:'pendente',...this.payload});return {data:null,error:{code:'request_timeout',message:'timeout after commit'}};}

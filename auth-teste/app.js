@@ -895,9 +895,11 @@ el('areaForm').onsubmit=event=>{event.preventDefault();if(el('saveArea').disable
   if(city.length<2||city.length>100){cityField.setAttribute('aria-invalid','true');cityField.focus();throw new InputError('Informe uma cidade com 2 a 100 caracteres. A UF foi preservada.');}
   stateField.removeAttribute('aria-invalid');
   if(!/^[A-Z]{2}$/.test(state)||!validBrazilianStates.has(state)){stateField.setAttribute('aria-invalid','true');stateField.focus();throw new InputError('Informe uma UF brasileira válida. A cidade foi preservada.');}
-  check(await api.from('provider_service_areas').upsert({provider_id:accountId,city,state,updated_at:new Date().toISOString()},{onConflict:'provider_id'}));
-  if(ticket!==generation||user?.id!==accountId)return;
-  await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;message('Região de atendimento atualizada.');
+  try{
+    check(await api.from('provider_service_areas').upsert({provider_id:accountId,city,state,updated_at:new Date().toISOString()},{onConflict:'provider_id'}));
+    if(ticket!==generation||user?.id!==accountId)return;
+    await refresh(ticket);if(ticket!==generation||user?.id!==accountId)return;message('Região de atendimento atualizada.');
+  }catch(error){if(ticket===generation&&user?.id===accountId)throw error;}
 });};
 el('available').onchange=()=>{if(el('available').disabled)return;busy('available',async()=>{
   const available=el('available').checked,accountId=user.id,ticket=generation;
