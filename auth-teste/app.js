@@ -276,6 +276,10 @@ async function shareRequestSummary(request) {
   if(navigator.share)try{await navigator.share({title,text:summary});return 'shared';}catch(error){if(error?.name==='AbortError')throw error;await copyText(summary);return fileRejected?'copiedAfterFileAndTextError':'copiedAfterError';}
   await copyText(summary);return 'copied';
 }
+async function shareRequestSummaryAction(button,request) {
+  const ticket=generation,accountId=user?.id;
+  button.disabled=true;try{const result=await shareRequestSummary(request);if(ticket===generation&&user?.id===accountId)message(result==='file'?'Arquivo de resumo seguro enviado ao compartilhamento do aparelho.':result==='shared'?'Resumo seguro enviado ao compartilhamento do aparelho.':result==='copiedAfterFileAndTextError'?'Arquivo e texto recusados. Resumo seguro copiado.':result==='copiedAfterError'?'Compartilhamento recusado. Resumo seguro copiado.':'Compartilhamento indisponível. Resumo seguro copiado.');}catch(error){if(ticket===generation&&user?.id===accountId)message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar o resumo.');}finally{button.disabled=false;}
+}
 function clearLinkedRequest() {
   if(!linkedRequestId)return;
   linkedRequestId='';linkedRequestNeedsFocus=false;const url=new URL(location.href);url.searchParams.delete('servico');history.replaceState(null,'',url.pathname+url.search+url.hash);
@@ -487,7 +491,7 @@ async function refresh(ticket=generation) {
     shareLink.onclick=()=>shareRequestLinkAction(shareLink,r);
     copySummary.onclick=async()=>{copySummary.disabled=true;try{await copyText(requestSummaryText(r));message('Resumo do serviço copiado sem descrição ou dados dos participantes.');}catch{message('Não foi possível copiar o resumo automaticamente.');}finally{copySummary.disabled=false;}};
     downloadSummary.onclick=()=>{downloadSummary.disabled=true;try{const filename=downloadRequestSummary(r);message('Resumo seguro preparado em '+filename+'.');}catch{message('Não foi possível baixar o resumo automaticamente.');}finally{downloadSummary.disabled=false;}};
-    shareSummary.onclick=async()=>{shareSummary.disabled=true;try{const result=await shareRequestSummary(r);message(result==='file'?'Arquivo de resumo seguro enviado ao compartilhamento do aparelho.':result==='shared'?'Resumo seguro enviado ao compartilhamento do aparelho.':result==='copiedAfterFileAndTextError'?'Arquivo e texto recusados. Resumo seguro copiado.':result==='copiedAfterError'?'Compartilhamento recusado. Resumo seguro copiado.':'Compartilhamento indisponível. Resumo seguro copiado.');}catch(error){message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar o resumo.');}finally{shareSummary.disabled=false;}};
+    shareSummary.onclick=()=>shareRequestSummaryAction(shareSummary,r);
     card.append(requestCode,previewSummary,copyCode,openLink,copyLink,downloadLink,shareLink,copySummary,downloadSummary,shareSummary,summaryPreview);
     if(r.id===linkedRequestId)card.append(showAllRequestsButton());
     if(r.is_urgent)card.append(text('strong','Atendimento urgente'));
