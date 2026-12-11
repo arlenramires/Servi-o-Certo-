@@ -310,6 +310,11 @@ async function busy(id, task) {
   el(id).disabled=true;
   try { await task(); } catch(error) { message(friendly(error)); } finally { el(id).disabled=false; }
 }
+async function refreshCurrentSession() {
+  const ticket=generation,accountId=user?.id;
+  try { await refresh(ticket); }
+  catch(error) { if(ticket===generation&&user?.id===accountId)throw error; }
+}
 function clearWorkspace() {
   profile=null; selected=null; exportableRequests=[]; exportableUnread=new Map(); providerApplications=[]; providerApplicationsAvailable=false; requestPageSize=10; requestDisplayLimit=requestPageSize; el('requestPageSize').value=String(requestPageSize); ++conversationGeneration;
   closeRequestLinksPreview();closeRequestSummariesPreview();
@@ -896,19 +901,19 @@ el('available').onchange=()=>{if(el('available').disabled)return;busy('available
   try { if(!check(await api.rpc('set_provider_availability',{p_available:available})))throw new InputError('Somente prestadores aprovados com e-mail confirmado podem ficar disponíveis.');if(ticket!==generation||user?.id!==accountId)return;profile.is_available=available;await refresh(ticket); }
   catch(error){if(ticket!==generation||user?.id!==accountId)return;el('available').checked=profile?.is_available||false;throw error;}
 });};
-el('refresh').onclick=()=>{if(el('refresh').disabled)return;busy('refresh',()=>refresh());};
-el('requestFilter').onchange=()=>{if(el('requestFilter').disabled)return;requestDisplayLimit=requestPageSize;busy('requestFilter',()=>refresh());};
-el('requestSort').onchange=()=>{if(el('requestSort').disabled)return;requestDisplayLimit=requestPageSize;busy('requestSort',()=>refresh());};
-el('requestPageSize').onchange=()=>{if(el('requestPageSize').disabled)return;requestPageSize=Number(el('requestPageSize').value);requestDisplayLimit=requestPageSize;busy('requestPageSize',()=>refresh());};
-el('requestSearchForm').onsubmit=event=>{event.preventDefault();if(el('searchRequests').disabled)return;clearLinkedRequest();requestDisplayLimit=requestPageSize;busy('searchRequests',()=>refresh());};
+el('refresh').onclick=()=>{if(el('refresh').disabled)return;busy('refresh',refreshCurrentSession);};
+el('requestFilter').onchange=()=>{if(el('requestFilter').disabled)return;requestDisplayLimit=requestPageSize;busy('requestFilter',refreshCurrentSession);};
+el('requestSort').onchange=()=>{if(el('requestSort').disabled)return;requestDisplayLimit=requestPageSize;busy('requestSort',refreshCurrentSession);};
+el('requestPageSize').onchange=()=>{if(el('requestPageSize').disabled)return;requestPageSize=Number(el('requestPageSize').value);requestDisplayLimit=requestPageSize;busy('requestPageSize',refreshCurrentSession);};
+el('requestSearchForm').onsubmit=event=>{event.preventDefault();if(el('searchRequests').disabled)return;clearLinkedRequest();requestDisplayLimit=requestPageSize;busy('searchRequests',refreshCurrentSession);};
 el('cancelLinkedRequest').onclick=()=>{clearLinkedRequest();el('requestSearch').value='';authView();message('Abertura pelo link cancelada. Entre para acessar seus serviços normalmente.');};
-el('clearRequestSearch').onclick=()=>{if(el('clearRequestSearch').disabled)return;clearLinkedRequest();el('requestSearch').value='';requestDisplayLimit=requestPageSize;busy('clearRequestSearch',()=>refresh());};
+el('clearRequestSearch').onclick=()=>{if(el('clearRequestSearch').disabled)return;clearLinkedRequest();el('requestSearch').value='';requestDisplayLimit=requestPageSize;busy('clearRequestSearch',refreshCurrentSession);};
 el('clearRequestFilters').onclick=()=>{
   if(el('clearRequestFilters').disabled)return;
-  clearLinkedRequest();el('requestSearch').value='';el('requestFilter').value='all';el('requestSort').value='recent';requestDisplayLimit=requestPageSize;busy('clearRequestFilters',()=>refresh());
+  clearLinkedRequest();el('requestSearch').value='';el('requestFilter').value='all';el('requestSort').value='recent';requestDisplayLimit=requestPageSize;busy('clearRequestFilters',refreshCurrentSession);
 };
-el('requestMore').onclick=()=>{if(el('requestMore').disabled)return;requestDisplayLimit+=requestPageSize;busy('requestMore',()=>refresh());};
-el('requestCollapse').onclick=()=>{if(el('requestCollapse').disabled)return;requestDisplayLimit=requestPageSize;busy('requestCollapse',()=>refresh());};
+el('requestMore').onclick=()=>{if(el('requestMore').disabled)return;requestDisplayLimit+=requestPageSize;busy('requestMore',refreshCurrentSession);};
+el('requestCollapse').onclick=()=>{if(el('requestCollapse').disabled)return;requestDisplayLimit=requestPageSize;busy('requestCollapse',refreshCurrentSession);};
 el('copyRequestCodes').onclick=async()=>{
   const button=el('copyRequestCodes');button.disabled=true;
   try {await copyText(exportableRequests.map(request=>request.id).join('\n'));message(`${exportableRequests.length} ${exportableRequests.length===1?'código copiado':'códigos copiados'} da lista filtrada.`);}
