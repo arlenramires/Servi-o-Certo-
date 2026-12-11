@@ -223,7 +223,8 @@ async function shareRequestLink(request) {
   await copyText(link);return 'copied';
 }
 async function shareRequestLinkAction(button,request) {
-  button.disabled=true;try{const result=await shareRequestLink(request);message(result==='shared'?'Link autenticado enviado ao compartilhamento do aparelho.':result==='copiedAfterError'?'Compartilhamento recusado. Link autenticado copiado.':'Compartilhamento indisponível. Link autenticado copiado.');}catch(error){message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar o link.');}finally{button.disabled=false;}
+  const ticket=generation,accountId=user?.id;
+  button.disabled=true;try{const result=await shareRequestLink(request);if(ticket===generation&&user?.id===accountId)message(result==='shared'?'Link autenticado enviado ao compartilhamento do aparelho.':result==='copiedAfterError'?'Compartilhamento recusado. Link autenticado copiado.':'Compartilhamento indisponível. Link autenticado copiado.');}catch(error){if(ticket===generation&&user?.id===accountId)message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar o link.');}finally{button.disabled=false;}
 }
 async function shareRequestLinks(requests) {
   const {filename,content}=requestLinksPayload(requests),title='Serviço Certo — links autenticados';let file,canShareFile=false,fileRejected=false;
