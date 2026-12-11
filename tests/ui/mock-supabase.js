@@ -23,6 +23,7 @@ class Query {
     if(this.operation==='select'&&this.table==='provider_applications'&&state.providerApplicationsSelectError)return {data:null,error:state.providerApplicationsSelectError};
     if(this.operation==='insert'&&this.table==='provider_applications'&&state.delayProviderApplicationInsert)await state.delayProviderApplicationInsert;
     if(this.operation==='insert'&&this.table==='service_requests'&&state.delayServiceRequestInsert)await state.delayServiceRequestInsert;
+    if(this.operation==='insert'&&this.table==='service_requests'&&state.serviceRequestInsertError)return {data:null,error:state.serviceRequestInsertError};
     if(this.operation==='insert'&&this.table==='service_messages'&&state.delayServiceMessageInsert)await state.delayServiceMessageInsert;
     if(this.operation==='insert'&&this.table==='service_messages'&&state.serviceMessageInsertError)return {data:null,error:state.serviceMessageInsertError};
     if(this.operation==='insert'&&this.table==='service_quotes'&&state.delayServiceQuoteInsert)await state.delayServiceQuoteInsert;
