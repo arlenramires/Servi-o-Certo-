@@ -415,6 +415,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 335. [Isolamento do retorno tardio de link protegido](ENTREGA-2026-12-11-ISOLAMENTO-RETORNO-LINK-PROTEGIDO.md). Quando o retorno de um link autenticado para a lista completa termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 336. [Isolamento da falha tardia na atualização da lista](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-ATUALIZACAO-LISTA.md). Quando uma atualização, busca, filtro ou paginação da lista falha depois do logout, o erro permanece vinculado à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 337. [Isolamento da falha tardia na criação do pedido](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-CRIACAO-PEDIDO.md). Quando a criação de um pedido falha depois do logout, o erro permanece vinculado à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada; confirmações válidas também revalidam a sessão antes de atualizar a lista.
+338. [Isolamento da falha tardia ao salvar região](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-REGIAO-PRESTADOR.md). Quando a atualização da região de atendimento falha depois do logout, o erro permanece vinculado à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada; confirmações válidas também revalidam a sessão antes de atualizar oportunidades.
 
 ## Próximas entregas prioritárias
 
