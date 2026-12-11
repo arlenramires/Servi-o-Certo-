@@ -25,7 +25,7 @@ export function createDisputesPanel({api,getContext,message,friendly,onChanged})
     check(await api.rpc('open_service_dispute',{p_request_id:current.id,p_category:category,p_description:description}));
     if(context.generation!==getContext().generation||getContext().selected?.id!==current.id)return;
     el('disputeForm').reset();message('Contestação registrada para manifestação da outra parte. Nenhuma decisão ou cobrança foi realizada.');await onChanged();
-  }catch(error){message(friendly(error));}finally{button.disabled=false;}};
+  }catch(error){const next=getContext();if(context.generation===next.generation&&next.user?.id===context.user?.id&&next.selected?.id===current.id)message(friendly(error));}finally{button.disabled=false;}};
   el('disputeResponseForm').onsubmit=async event=>{event.preventDefault();const context=getContext(),current=dispute,currentRequest=request,button=el('respondDispute');if(!current||!currentRequest||button.disabled)return;button.disabled=true;try{
     const response=el('disputeResponse').value.trim();if(response.length<20)return message('Escreva uma resposta com pelo menos 20 caracteres.');
     check(await api.rpc('respond_service_dispute',{p_dispute_id:current.id,p_response:response}));
