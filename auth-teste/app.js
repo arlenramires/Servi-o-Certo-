@@ -936,9 +936,9 @@ el('clearRequestFilters').onclick=()=>{
 el('requestMore').onclick=()=>{if(el('requestMore').disabled)return;requestDisplayLimit+=requestPageSize;busy('requestMore',refreshCurrentSession);};
 el('requestCollapse').onclick=()=>{if(el('requestCollapse').disabled)return;requestDisplayLimit=requestPageSize;busy('requestCollapse',refreshCurrentSession);};
 el('copyRequestCodes').onclick=async()=>{
-  const button=el('copyRequestCodes');button.disabled=true;
-  try {await copyText(exportableRequests.map(request=>request.id).join('\n'));message(`${exportableRequests.length} ${exportableRequests.length===1?'código copiado':'códigos copiados'} da lista filtrada.`);}
-  catch {message('Não foi possível copiar automaticamente os códigos. Tente novamente.');}
+  const button=el('copyRequestCodes'),ticket=generation,accountId=user?.id,requests=exportableRequests.slice(),count=requests.length;button.disabled=true;
+  try {await copyText(requests.map(request=>request.id).join('\n'));if(ticket===generation&&user?.id===accountId)message(`${count} ${count===1?'código copiado':'códigos copiados'} da lista filtrada.`);}
+  catch {if(ticket===generation&&user?.id===accountId)message('Não foi possível copiar automaticamente os códigos. Tente novamente.');}
   finally {button.disabled=!exportableRequests.length;}
 };
 el('copyRequestLinks').onclick=async()=>{
