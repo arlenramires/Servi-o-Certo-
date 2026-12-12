@@ -310,7 +310,7 @@ function showAllRequestsButton() {
 }
 function switchLinkedRequestAccountButton() {
   const button=text('button','Entrar com outra conta','secondary');button.type='button';
-  button.onclick=async()=>{button.disabled=true;try{check(await api.auth.signOut({scope:'local'}));recovery=false;await loadAccount(null);message('Sessão encerrada. Entre com outra conta participante para abrir este link.');}catch(error){message(friendly(error));}finally{button.disabled=false;}};
+  button.onclick=async()=>{const accountId=user?.id;button.disabled=true;try{check(await api.auth.signOut({scope:'local'}));recovery=false;await loadAccount(null);message('Sessão encerrada. Entre com outra conta participante para abrir este link.');}catch(error){if(user?.id===accountId)message(friendly(error));}finally{button.disabled=false;}};
   return button;
 }
 async function copyText(value) {
