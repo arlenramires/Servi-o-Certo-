@@ -420,6 +420,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 340. [Isolamento da falha tardia ao carregar conta](ENTREGA-2026-12-11-ISOLAMENTO-FALHA-CARREGAMENTO-CONTA.md). Quando uma consulta necessária para abrir a área autenticada falha depois do encerramento da sessão, o erro permanece vinculado à conta e à geração de origem, sem reabrir conteúdo privado nem substituir a mensagem de sessão encerrada.
 341. [Isolamento do retorno tardio de compartilhamento](ENTREGA-2026-12-11-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-LINK.md). Quando o compartilhamento nativo de um link autenticado termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 342. [Isolamento do retorno tardio do resumo seguro](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-RESUMO.md). Quando o compartilhamento nativo do resumo seguro termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
+343. [Isolamento do retorno tardio dos links filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-LINKS-FILTRADOS.md). Quando o compartilhamento em lote dos links autenticados filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
