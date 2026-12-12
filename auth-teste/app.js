@@ -970,9 +970,9 @@ el('previewRequestSummaries').onclick=()=>{
   preview.hidden=!opening;button.textContent=opening?'Ocultar resumos':'Ver resumos';button.setAttribute('aria-expanded',String(opening));
 };
 el('copyRequestSummaries').onclick=async()=>{
-  const button=el('copyRequestSummaries');button.disabled=true;
-  try {await copyText(requestSummariesPayload(exportableRequests).content);message(`${exportableRequests.length} ${exportableRequests.length===1?'resumo seguro copiado':'resumos seguros copiados'} da lista filtrada.`);}
-  catch {message('Não foi possível copiar automaticamente os resumos. Tente novamente.');}
+  const button=el('copyRequestSummaries'),ticket=generation,accountId=user?.id,requests=exportableRequests.slice(),count=requests.length;button.disabled=true;
+  try {await copyText(requestSummariesPayload(requests).content);if(ticket===generation&&user?.id===accountId)message(`${count} ${count===1?'resumo seguro copiado':'resumos seguros copiados'} da lista filtrada.`);}
+  catch {if(ticket===generation&&user?.id===accountId)message('Não foi possível copiar automaticamente os resumos. Tente novamente.');}
   finally {button.disabled=!exportableRequests.length;}
 };
 el('downloadRequestSummaries').onclick=()=>{
