@@ -430,6 +430,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 350. [Isolamento do retorno tardio da cópia de código visível](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-CODIGO-VISIVEL.md). Quando a cópia do código de um serviço visível termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 351. [Isolamento da falha tardia ao trocar conta protegida](ENTREGA-2026-12-12-ISOLAMENTO-FALHA-TROCA-CONTA-PROTEGIDA.md). Quando a troca de conta iniciada por um link protegido falha depois que a sessão já terminou, o erro permanece vinculado à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada.
 352. [Isolamento da falha tardia ao encerrar sessão](ENTREGA-2026-12-12-ISOLAMENTO-FALHA-ENCERRAMENTO-SESSAO.md). Quando o encerramento local falha depois que a sessão já terminou por outro evento, o erro permanece vinculado à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada.
+353. [Encerramento seguro da recuperação após fim da sessão](ENTREGA-2026-12-12-ENCERRAMENTO-RECUPERACAO-FIM-SESSAO.md). Quando a sessão termina durante a recuperação de senha, o formulário e os dados digitados são removidos, o fragmento de recuperação sai da URL e uma falha tardia do cancelamento não substitui a tela pública nem a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
