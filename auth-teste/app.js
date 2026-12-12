@@ -834,7 +834,10 @@ el('cancelRecovery').onclick=()=>{if(el('cancelRecovery').disabled)return;busy('
   check(await api.auth.signOut({scope:'local'}));recovery=false;
   history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Recuperação cancelada. Entre para continuar.');
 });};
-el('logout').onclick=()=>{if(el('logout').disabled)return;busy('logout',async()=>{check(await api.auth.signOut({scope:'local'}));recovery=false;await loadAccount(null);message('Sessão encerrada.');});};
+el('logout').onclick=()=>{if(el('logout').disabled)return;const accountId=user?.id;busy('logout',async()=>{
+  try{check(await api.auth.signOut({scope:'local'}));recovery=false;await loadAccount(null);message('Sessão encerrada.');}
+  catch(error){if(user?.id===accountId)throw error;}
+});};
 el('refreshApplications').onclick=()=>{if(el('refreshApplications').disabled)return;busy('refreshApplications',async()=>{
   if(profile?.role!=='cliente'||!user)throw new InputError('Entre com um perfil de cliente.');
   const accountId=user.id,ticket=generation,professionField=el('profession'),draftProfession=professionField.value;
