@@ -426,6 +426,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 346. [Isolamento do retorno tardio da cópia de resumo](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-RESUMO.md). Quando a cópia de um resumo seguro termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 347. [Isolamento do retorno tardio da cópia de resumos filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-RESUMOS-FILTRADOS.md). Quando a cópia em lote dos resumos seguros filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 348. [Isolamento do retorno tardio da cópia de links filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-LINKS-FILTRADOS.md). Quando a cópia em lote dos links autenticados filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
+349. [Isolamento do retorno tardio da cópia de códigos filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-CODIGOS-FILTRADOS.md). Quando a cópia em lote dos códigos de serviço filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
