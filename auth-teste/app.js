@@ -284,6 +284,10 @@ async function shareRequestSummaryAction(button,request) {
   const ticket=generation,accountId=user?.id;
   button.disabled=true;try{const result=await shareRequestSummary(request);if(ticket===generation&&user?.id===accountId)message(result==='file'?'Arquivo de resumo seguro enviado ao compartilhamento do aparelho.':result==='shared'?'Resumo seguro enviado ao compartilhamento do aparelho.':result==='copiedAfterFileAndTextError'?'Arquivo e texto recusados. Resumo seguro copiado.':result==='copiedAfterError'?'Compartilhamento recusado. Resumo seguro copiado.':'Compartilhamento indisponível. Resumo seguro copiado.');}catch(error){if(ticket===generation&&user?.id===accountId)message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar o resumo.');}finally{button.disabled=false;}
 }
+async function copyRequestSummaryAction(button,request) {
+  const ticket=generation,accountId=user?.id;
+  button.disabled=true;try{await copyText(requestSummaryText(request));if(ticket===generation&&user?.id===accountId)message('Resumo do serviço copiado sem descrição ou dados dos participantes.');}catch{if(ticket===generation&&user?.id===accountId)message('Não foi possível copiar o resumo automaticamente.');}finally{button.disabled=false;}
+}
 function clearLinkedRequest() {
   if(!linkedRequestId)return;
   linkedRequestId='';linkedRequestNeedsFocus=false;const url=new URL(location.href);url.searchParams.delete('servico');history.replaceState(null,'',url.pathname+url.search+url.hash);
@@ -493,7 +497,7 @@ async function refresh(ticket=generation) {
     copyLink.onclick=()=>copyRequestLinkAction(copyLink,requestLink(r.id));
     downloadLink.onclick=()=>{downloadLink.disabled=true;try{const filename=downloadRequestLink(r);message('Link autenticado preparado em '+filename+'.');}catch{message('Não foi possível baixar o link automaticamente.');}finally{downloadLink.disabled=false;}};
     shareLink.onclick=()=>shareRequestLinkAction(shareLink,r);
-    copySummary.onclick=async()=>{copySummary.disabled=true;try{await copyText(requestSummaryText(r));message('Resumo do serviço copiado sem descrição ou dados dos participantes.');}catch{message('Não foi possível copiar o resumo automaticamente.');}finally{copySummary.disabled=false;}};
+    copySummary.onclick=()=>copyRequestSummaryAction(copySummary,r);
     downloadSummary.onclick=()=>{downloadSummary.disabled=true;try{const filename=downloadRequestSummary(r);message('Resumo seguro preparado em '+filename+'.');}catch{message('Não foi possível baixar o resumo automaticamente.');}finally{downloadSummary.disabled=false;}};
     shareSummary.onclick=()=>shareRequestSummaryAction(shareSummary,r);
     card.append(requestCode,previewSummary,copyCode,openLink,copyLink,downloadLink,shareLink,copySummary,downloadSummary,shareSummary,summaryPreview);
