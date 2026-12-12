@@ -428,6 +428,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 348. [Isolamento do retorno tardio da cópia de links filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-LINKS-FILTRADOS.md). Quando a cópia em lote dos links autenticados filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 349. [Isolamento do retorno tardio da cópia de códigos filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-CODIGOS-FILTRADOS.md). Quando a cópia em lote dos códigos de serviço filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 350. [Isolamento do retorno tardio da cópia de código visível](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COPIA-CODIGO-VISIVEL.md). Quando a cópia do código de um serviço visível termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
+351. [Isolamento da falha tardia ao trocar conta protegida](ENTREGA-2026-12-12-ISOLAMENTO-FALHA-TROCA-CONTA-PROTEGIDA.md). Quando a troca de conta iniciada por um link protegido falha depois que a sessão já terminou, o erro permanece vinculado à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
