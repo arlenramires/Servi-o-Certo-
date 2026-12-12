@@ -830,9 +830,10 @@ el('resendRecoveryNonce').onclick=()=>{if(el('resendRecoveryNonce').disabled)ret
   try{check(await api.auth.reauthenticate());}catch(error){if(invalidReauthenticationRecoveryCodes.has(error?.code)){rejectInvalidRecovery();return;}throw containReauthenticationRequestError(error);}
   el('recoveryNonce').focus();message('Novo código de verificação solicitado. Aguarde o e-mail antes de continuar.');
 });};
-el('cancelRecovery').onclick=()=>{if(el('cancelRecovery').disabled)return;busy('cancelRecovery',async()=>{
-  check(await api.auth.signOut({scope:'local'}));recovery=false;
-  history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Recuperação cancelada. Entre para continuar.');
+el('cancelRecovery').onclick=()=>{if(el('cancelRecovery').disabled)return;const ticket=generation;busy('cancelRecovery',async()=>{
+  try{check(await api.auth.signOut({scope:'local'}));recovery=false;
+    history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Recuperação cancelada. Entre para continuar.');
+  }catch(error){if(recovery&&generation===ticket)throw error;}
 });};
 el('logout').onclick=()=>{if(el('logout').disabled)return;const accountId=user?.id;busy('logout',async()=>{
   try{check(await api.auth.signOut({scope:'local'}));recovery=false;await loadAccount(null);message('Sessão encerrada.');}
@@ -1029,7 +1030,7 @@ el('quoteForm').onsubmit=event=>{event.preventDefault();if(el('sendQuote').disab
 // Do not call Supabase asynchronously while holding its auth-state callback lock.
 api.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){recovery=true;++generation;clearWorkspace();authView();message('Digite sua nova senha.');}
-  if(event==='SIGNED_OUT'){++generation;user=null;clearWorkspace();authView();message('Sua sessão terminou. Entre novamente para continuar.');}
+  if(event==='SIGNED_OUT'){const endedRecovery=recovery;recovery=false;++generation;user=null;clearWorkspace();if(endedRecovery)history.replaceState(null,'',authCallbackUrl());authView();message('Sua sessão terminou. Entre novamente para continuar.');}
   if(event==='SIGNED_IN'&&!recovery)setTimeout(()=>loadAccount(session.user).catch(e=>message(friendly(e))),0);
 });
 authView();
