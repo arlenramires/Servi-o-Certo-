@@ -421,6 +421,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 341. [Isolamento do retorno tardio de compartilhamento](ENTREGA-2026-12-11-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-LINK.md). Quando o compartilhamento nativo de um link autenticado termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 342. [Isolamento do retorno tardio do resumo seguro](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-RESUMO.md). Quando o compartilhamento nativo do resumo seguro termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 343. [Isolamento do retorno tardio dos links filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-LINKS-FILTRADOS.md). Quando o compartilhamento em lote dos links autenticados filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
+344. [Isolamento do retorno tardio dos resumos filtrados](ENTREGA-2026-12-12-ISOLAMENTO-RETORNO-COMPARTILHAMENTO-RESUMOS-FILTRADOS.md). Quando o compartilhamento em lote dos resumos seguros filtrados termina depois do logout, sucesso e falha permanecem vinculados à conta e à sessão de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
