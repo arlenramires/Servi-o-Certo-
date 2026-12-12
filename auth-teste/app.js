@@ -942,9 +942,9 @@ el('copyRequestCodes').onclick=async()=>{
   finally {button.disabled=!exportableRequests.length;}
 };
 el('copyRequestLinks').onclick=async()=>{
-  const button=el('copyRequestLinks');button.disabled=true;
-  try {await copyText(exportableRequests.map(request=>requestLink(request.id)).join('\n'));message(`${exportableRequests.length} ${exportableRequests.length===1?'link autenticado copiado':'links autenticados copiados'} da lista filtrada.`);}
-  catch {message('Não foi possível copiar automaticamente os links. Tente novamente.');}
+  const button=el('copyRequestLinks'),ticket=generation,accountId=user?.id,requests=exportableRequests.slice(),count=requests.length;button.disabled=true;
+  try {await copyText(requests.map(request=>requestLink(request.id)).join('\n'));if(ticket===generation&&user?.id===accountId)message(`${count} ${count===1?'link autenticado copiado':'links autenticados copiados'} da lista filtrada.`);}
+  catch {if(ticket===generation&&user?.id===accountId)message('Não foi possível copiar automaticamente os links. Tente novamente.');}
   finally {button.disabled=!exportableRequests.length;}
 };
 el('previewRequestLinks').onclick=()=>{
