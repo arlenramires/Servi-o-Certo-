@@ -951,9 +951,9 @@ el('downloadRequestLinks').onclick=()=>{
   finally {button.disabled=!exportableRequests.length;}
 };
 el('shareRequestLinks').onclick=async()=>{
-  const button=el('shareRequestLinks'),count=exportableRequests.length,label=count===1?'link autenticado':'links autenticados',shared=count===1?'compartilhado':'compartilhados',sent=count===1?'enviado':'enviados',copied=count===1?'copiado':'copiados';button.disabled=true;
-  try {const result=await shareRequestLinks(exportableRequests);message(result.mode==='file'?`${count} ${label} ${shared} em ${result.filename}.`:result.mode==='sharedAfterFileError'?`Arquivo recusado. ${count} ${label} ${sent} como texto.`:result.mode==='shared'?`${count} ${label} ${sent} para compartilhamento.`:result.mode==='copiedAfterFileAndTextError'?`Arquivo e texto recusados. ${count} ${label} ${copied}.`:result.mode==='copiedAfterError'?`${count} ${label} ${copied} após falha no compartilhamento.`:`${count} ${label} ${copied} porque o compartilhamento não está disponível.`);}
-  catch(error) {message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar os links.');}
+  const button=el('shareRequestLinks'),ticket=generation,accountId=user?.id,count=exportableRequests.length,label=count===1?'link autenticado':'links autenticados',shared=count===1?'compartilhado':'compartilhados',sent=count===1?'enviado':'enviados',copied=count===1?'copiado':'copiados';button.disabled=true;
+  try {const result=await shareRequestLinks(exportableRequests);if(ticket===generation&&user?.id===accountId)message(result.mode==='file'?`${count} ${label} ${shared} em ${result.filename}.`:result.mode==='sharedAfterFileError'?`Arquivo recusado. ${count} ${label} ${sent} como texto.`:result.mode==='shared'?`${count} ${label} ${sent} para compartilhamento.`:result.mode==='copiedAfterFileAndTextError'?`Arquivo e texto recusados. ${count} ${label} ${copied}.`:result.mode==='copiedAfterError'?`${count} ${label} ${copied} após falha no compartilhamento.`:`${count} ${label} ${copied} porque o compartilhamento não está disponível.`);}
+  catch(error) {if(ticket===generation&&user?.id===accountId)message(error?.name==='AbortError'?'Compartilhamento cancelado.':'Não foi possível compartilhar os links.');}
   finally {button.disabled=!exportableRequests.length;}
 };
 el('previewRequestSummaries').onclick=()=>{
