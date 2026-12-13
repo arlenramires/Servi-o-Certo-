@@ -812,7 +812,9 @@ el('recoveryForm').onsubmit=event=>{event.preventDefault();if(el('savePassword')
     if(recoveryNeedsReauthentication&&!nonce){el('recoveryNonce').focus();throw new InputError('Informe o código de verificação enviado para sua conta.');}
     check(await api.auth.updateUser(recoveryNeedsReauthentication?{password,nonce}:{password}));
     if(ticket!==generation||!recovery)return;
-    check(await api.auth.signOut({scope:'global'}));recovery=false;
+    const signOutTicket=generation;check(await api.auth.signOut({scope:'global'}));
+    if(generation>signOutTicket+1)return;
+    recovery=false;
     history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Senha atualizada. Por segurança, entre novamente neste e nos outros aparelhos.');
   }catch(error){
     if(ticket!==generation||!recovery)return;
