@@ -138,6 +138,12 @@ test('late protected-link account switch failure does not overwrite an ended ses
   await page.evaluate(()=>window.releaseAccountSwitchSignOut());await expect(page.locator('#status')).toHaveText('Sua sessão terminou. Entre novamente para continuar.');await expect(page.locator('#workspace')).toBeHidden();await expect(page).toHaveURL('http://127.0.0.1:4173/auth-teste/?servico=late-account-switch-service');
 });
 
+test('late protected-link account switch success does not overwrite an ended session',async({page})=>{
+  await page.goto('/auth-teste/?servico=late-account-switch-success');await page.locator('#email').fill('teste@example.invalid');await page.locator('#password').fill('validpass123');await page.locator('#submit').click();await expect(page.locator('#workspace')).toBeVisible();
+  await page.evaluate(()=>{let release;window.testState.delaySignOut=new Promise(resolve=>{release=resolve;});window.releaseAccountSwitchSignOut=release;});await page.getByRole('button',{name:'Entrar com outra conta'}).click();await expect.poll(()=>page.evaluate(()=>window.testState.calls.filter(call=>call.auth==='signout').length)).toBe(1);
+  await page.evaluate(()=>window.testState.emitAuth('SIGNED_OUT'));await expect(page.locator('#authPanel')).toBeVisible();await expect(page.locator('#workspace')).toBeHidden();await expect(page.locator('#status')).toHaveText('Sua sessão terminou. Entre novamente para continuar.');await page.evaluate(()=>window.releaseAccountSwitchSignOut());await expect(page.locator('#status')).toHaveText('Sua sessão terminou. Entre novamente para continuar.');await expect(page.locator('#workspace')).toBeHidden();await expect(page).toHaveURL('http://127.0.0.1:4173/auth-teste/?servico=late-account-switch-success');expect(await page.evaluate(()=>window.testState.calls.filter(call=>call.auth).map(call=>call.auth))).toEqual(['login','signout']);
+});
+
 test('protected link can be cancelled from login without authentication or disclosure',async({page})=>{
   await page.goto('/auth-teste/?servico=cancel-link-service');
   await expect(page.locator('#authPanel')).toBeVisible();
