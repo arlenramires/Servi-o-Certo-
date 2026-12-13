@@ -432,6 +432,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 352. [Isolamento da falha tardia ao encerrar sessão](ENTREGA-2026-12-12-ISOLAMENTO-FALHA-ENCERRAMENTO-SESSAO.md). Quando o encerramento local falha depois que a sessão já terminou por outro evento, o erro permanece vinculado à conta de origem e não substitui a tela pública nem a mensagem de sessão encerrada.
 353. [Encerramento seguro da recuperação após fim da sessão](ENTREGA-2026-12-12-ENCERRAMENTO-RECUPERACAO-FIM-SESSAO.md). Quando a sessão termina durante a recuperação de senha, o formulário e os dados digitados são removidos, o fragmento de recuperação sai da URL e uma falha tardia do cancelamento não substitui a tela pública nem a mensagem de sessão encerrada.
 354. [Isolamento do reenvio tardio de reautenticação](ENTREGA-2026-12-12-ISOLAMENTO-REENVIO-REAUTENTICACAO.md). Quando o reenvio do código de verificação termina depois que a sessão de recuperação já foi encerrada, sucesso e falha permanecem vinculados à geração de origem, sem substituir a tela pública nem a mensagem de sessão encerrada.
+355. [Isolamento da reautenticação inicial tardia](ENTREGA-2026-12-13-ISOLAMENTO-REAUTENTICACAO-INICIAL.md). Quando a solicitação inicial do código de verificação termina depois que a sessão de recuperação já foi encerrada, sucesso e falha permanecem vinculados à geração de origem, sem reabrir o formulário protegido nem substituir a tela pública ou a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
