@@ -792,12 +792,13 @@ el('authForm').onsubmit=event=>{event.preventDefault();if(el('submit').disabled)
   }
   finally{if(action!=='reset'){el('password').value='';el('passwordConfirmation').value='';resetPasswordVisibility();hideCapsLockWarnings();}}
 });};
-el('resendConfirmation').onclick=()=>{if(el('resendConfirmation').disabled)return;busy('resendConfirmation',async()=>{
-  if(!pendingConfirmationEmail){el('resendConfirmation').hidden=true;return;}
+el('resendConfirmation').onclick=()=>{if(el('resendConfirmation').disabled)return;const ticket=generation,email=pendingConfirmationEmail;busy('resendConfirmation',async()=>{
+  if(!email){el('resendConfirmation').hidden=true;return;}
   try {
-    check(await api.auth.resend({type:'signup',email:pendingConfirmationEmail,options:{emailRedirectTo:authCallbackUrl()}}));
+    check(await api.auth.resend({type:'signup',email,options:{emailRedirectTo:authCallbackUrl()}}));if(ticket!==generation||pendingConfirmationEmail!==email)return;
     pendingConfirmationEmail='';el('resendConfirmation').hidden=true;message('Novo e-mail de confirmação solicitado. Aguarde antes de tentar novamente.');
   }catch(error){
+    if(ticket!==generation||pendingConfirmationEmail!==email)return;
     if(['captcha_failed','user_banned','user_not_found','over_request_rate_limit','over_email_send_rate_limit','email_address_invalid','email_address_not_authorized','email_provider_disabled','hook_timeout','hook_timeout_after_retry','hook_payload_over_size_limit','hook_payload_invalid_content_type','unexpected_failure','request_timeout','conflict','validation_failed','bad_json'].includes(error?.code)){pendingConfirmationEmail='';el('resendConfirmation').hidden=true;}
     if(error?.code==='email_address_invalid')throw new InputError('O endereço usado na confirmação não é válido. Crie a conta novamente com outro e-mail.');
     if(error?.code==='user_not_found')throw new InputError('Não foi possível concluir o reenvio. Reabra o acesso para entrar ou criar uma conta.');
@@ -1039,7 +1040,7 @@ el('quoteForm').onsubmit=event=>{event.preventDefault();if(el('sendQuote').disab
 // Do not call Supabase asynchronously while holding its auth-state callback lock.
 api.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){recovery=true;++generation;clearWorkspace();authView();message('Digite sua nova senha.');}
-  if(event==='SIGNED_OUT'){const endedRecovery=recovery;recovery=false;++generation;user=null;clearWorkspace();if(endedRecovery)history.replaceState(null,'',authCallbackUrl());authView();message('Sua sessão terminou. Entre novamente para continuar.');}
+  if(event==='SIGNED_OUT'){const endedRecovery=recovery;recovery=false;++generation;user=null;pendingConfirmationEmail='';el('resendConfirmation').hidden=true;clearWorkspace();if(endedRecovery)history.replaceState(null,'',authCallbackUrl());authView();message('Sua sessão terminou. Entre novamente para continuar.');}
   if(event==='SIGNED_IN'&&!recovery)setTimeout(()=>loadAccount(session.user).catch(e=>message(friendly(e))),0);
 });
 authView();
