@@ -436,6 +436,7 @@ Trabalhar na branch `desenvolvimento-login-supabase`, preservando `main` e os ar
 356. [Isolamento da atualização tardia de senha](ENTREGA-2026-12-13-ISOLAMENTO-ATUALIZACAO-SENHA.md). Quando a atualização da senha termina depois que a sessão de recuperação já foi encerrada, o retorno permanece vinculado à geração de origem, sem solicitar um encerramento global tardio, reabrir conteúdo protegido ou substituir a tela pública e a mensagem de sessão encerrada.
 357. [Isolamento da confirmação tardia do encerramento global](ENTREGA-2026-12-13-ISOLAMENTO-ENCERRAMENTO-GLOBAL.md). Quando o encerramento global iniciado após a atualização da senha termina depois de outro evento de fim de sessão, sua confirmação permanece vinculada à recuperação de origem e não substitui a tela pública nem a mensagem de sessão encerrada.
 358. [Isolamento do retorno tardio do login](ENTREGA-2026-12-13-ISOLAMENTO-LOGIN-TARDIO.md). Quando a autenticação termina depois que a sessão já foi encerrada por outro evento, sucesso e falha permanecem vinculados à geração de origem, sem reabrir a área autenticada nem substituir a tela pública ou a mensagem de sessão encerrada.
+359. [Isolamento do retorno tardio do cadastro](ENTREGA-2026-12-13-ISOLAMENTO-CADASTRO-TARDIO.md). Quando a criação da conta termina depois que a sessão já foi encerrada por outro evento, sucesso e falha permanecem vinculados à geração de origem, sem reabrir conteúdo autenticado, oferecer reenvio de confirmação ou substituir a tela pública e a mensagem de sessão encerrada.
 
 ## Próximas entregas prioritárias
 
