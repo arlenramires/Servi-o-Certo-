@@ -710,7 +710,7 @@ el('action').onchange=()=>{
 };
 el('action').onchange();
 el('authForm').onsubmit=event=>{event.preventDefault();if(el('submit').disabled)return;busy('submit',async()=>{
-  const email=normalizeAuthEmail(el('email').value),password=el('password').value,passwordConfirmation=el('passwordConfirmation').value,action=el('action').value;
+  const email=normalizeAuthEmail(el('email').value),password=el('password').value,passwordConfirmation=el('passwordConfirmation').value,action=el('action').value,ticket=generation;
   el('email').value=email;
   pendingConfirmationEmail='';el('resendConfirmation').hidden=true;
   try {
@@ -727,9 +727,10 @@ el('authForm').onsubmit=event=>{event.preventDefault();if(el('submit').disabled)
       if(blockedEmailMessage){message(blockedEmailMessage);el('email').focus();return;}
       check(await api.auth.resetPasswordForEmail(email,{redirectTo:authCallbackUrl()}));el('action').value='login';el('action').onchange();el('email').value=email;message('Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.');el('password').focus();
     }else {
-      const data=check(await api.auth.signInWithPassword({email,password}));message('');await loadAccount(data.user);
+      const data=check(await api.auth.signInWithPassword({email,password}));if(ticket!==generation||recovery)return;message('');await loadAccount(data.user);
     }
   }catch(error){
+    if(action==='login'&&(ticket!==generation||recovery))return;
     if(action==='reset'&&['captcha_failed','over_request_rate_limit','over_email_send_rate_limit'].includes(error?.code)){
       resetRequestBlockedMessage=friendly(error);message(resetRequestBlockedMessage);el('email').focus();return;
     }
