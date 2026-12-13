@@ -804,7 +804,7 @@ el('resendConfirmation').onclick=()=>{if(el('resendConfirmation').disabled)retur
   }
 });};
 el('recoveryForm').onsubmit=event=>{event.preventDefault();if(el('savePassword').disabled)return;busy('savePassword',async()=>{
-  const password=el('newPassword').value,passwordConfirmation=el('newPasswordConfirmation').value,nonce=el('recoveryNonce').value.trim();
+  const ticket=generation,password=el('newPassword').value,passwordConfirmation=el('newPasswordConfirmation').value,nonce=el('recoveryNonce').value.trim();
   try {
     if(recoveryReauthenticationBlockedMessage)throw new InputError(recoveryReauthenticationBlockedMessage);
     if(password.length<8)throw new InputError('A nova senha precisa de pelo menos 8 caracteres.');
@@ -815,7 +815,8 @@ el('recoveryForm').onsubmit=event=>{event.preventDefault();if(el('savePassword')
   }catch(error){
     if(endedSessionCodes.has(error?.code)){rejectInvalidRecovery();return;}
     if(error?.code==='reauthentication_needed'){
-      try{check(await api.auth.reauthenticate());}catch(reauthError){if(invalidReauthenticationRecoveryCodes.has(reauthError?.code)){rejectInvalidRecovery();return;}throw containReauthenticationRequestError(reauthError);}
+      try{check(await api.auth.reauthenticate());}catch(reauthError){if(ticket!==generation||!recovery)return;if(invalidReauthenticationRecoveryCodes.has(reauthError?.code)){rejectInvalidRecovery();return;}throw containReauthenticationRequestError(reauthError);}
+      if(ticket!==generation||!recovery)return;
       recoveryNeedsReauthentication=true;recoveryNonceResendAvailable=true;el('recoveryNonceArea').hidden=false;el('recoveryNonce').required=true;el('resendRecoveryNonce').hidden=false;el('recoveryNonce').value='';el('recoveryNonce').focus();message('Enviamos um código de verificação. Informe o código e digite a nova senha novamente.');return;
     }
     if(recoveryNeedsReauthentication&&error?.code==='otp_expired'){recoveryNonceResendAvailable=true;el('resendRecoveryNonce').hidden=false;el('recoveryNonce').value='';el('recoveryNonce').focus();throw new InputError('O código de verificação expirou. Solicite um novo código para continuar.');}
