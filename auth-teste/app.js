@@ -726,12 +726,12 @@ el('authForm').onsubmit=event=>{event.preventDefault();if(el('submit').disabled)
       if(resetRequestBlockedMessage){message(resetRequestBlockedMessage);el('email').focus();return;}
       const blockedEmailMessage=resetRequestBlockedEmails.get(email);
       if(blockedEmailMessage){message(blockedEmailMessage);el('email').focus();return;}
-      check(await api.auth.resetPasswordForEmail(email,{redirectTo:authCallbackUrl()}));el('action').value='login';el('action').onchange();el('email').value=email;message('Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.');el('password').focus();
+      check(await api.auth.resetPasswordForEmail(email,{redirectTo:authCallbackUrl()}));if(ticket!==generation||recovery)return;el('action').value='login';el('action').onchange();el('email').value=email;message('Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.');el('password').focus();
     }else {
       const data=check(await api.auth.signInWithPassword({email,password}));if(ticket!==generation||recovery)return;message('');await loadAccount(data.user);
     }
   }catch(error){
-    if(['login','signup'].includes(action)&&(ticket!==generation||recovery))return;
+    if(['login','signup','reset'].includes(action)&&(ticket!==generation||recovery))return;
     if(action==='reset'&&['captcha_failed','over_request_rate_limit','over_email_send_rate_limit'].includes(error?.code)){
       resetRequestBlockedMessage=friendly(error);message(resetRequestBlockedMessage);el('email').focus();return;
     }
