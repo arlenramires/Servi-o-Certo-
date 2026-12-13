@@ -810,9 +810,12 @@ el('recoveryForm').onsubmit=event=>{event.preventDefault();if(el('savePassword')
     if(password.length<8)throw new InputError('A nova senha precisa de pelo menos 8 caracteres.');
     if(password!==passwordConfirmation)throw new InputError('As senhas não coincidem.');
     if(recoveryNeedsReauthentication&&!nonce){el('recoveryNonce').focus();throw new InputError('Informe o código de verificação enviado para sua conta.');}
-    check(await api.auth.updateUser(recoveryNeedsReauthentication?{password,nonce}:{password}));check(await api.auth.signOut({scope:'global'}));recovery=false;
+    check(await api.auth.updateUser(recoveryNeedsReauthentication?{password,nonce}:{password}));
+    if(ticket!==generation||!recovery)return;
+    check(await api.auth.signOut({scope:'global'}));recovery=false;
     history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Senha atualizada. Por segurança, entre novamente neste e nos outros aparelhos.');
   }catch(error){
+    if(ticket!==generation||!recovery)return;
     if(endedSessionCodes.has(error?.code)){rejectInvalidRecovery();return;}
     if(error?.code==='reauthentication_needed'){
       try{check(await api.auth.reauthenticate());}catch(reauthError){if(ticket!==generation||!recovery)return;if(invalidReauthenticationRecoveryCodes.has(reauthError?.code)){rejectInvalidRecovery();return;}throw containReauthenticationRequestError(reauthError);}
