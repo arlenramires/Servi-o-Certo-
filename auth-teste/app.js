@@ -824,10 +824,11 @@ el('recoveryForm').onsubmit=event=>{event.preventDefault();if(el('savePassword')
   }
   finally{el('newPassword').value='';el('newPasswordConfirmation').value='';resetPasswordVisibility();hideCapsLockWarnings();}
 });};
-el('resendRecoveryNonce').onclick=()=>{if(el('resendRecoveryNonce').disabled)return;busy('resendRecoveryNonce',async()=>{
+el('resendRecoveryNonce').onclick=()=>{if(el('resendRecoveryNonce').disabled)return;const ticket=generation;busy('resendRecoveryNonce',async()=>{
   if(!recovery||!recoveryNeedsReauthentication||!recoveryNonceResendAvailable){el('resendRecoveryNonce').hidden=true;return;}
   recoveryNonceResendAvailable=false;el('resendRecoveryNonce').hidden=true;el('recoveryNonce').value='';
-  try{check(await api.auth.reauthenticate());}catch(error){if(invalidReauthenticationRecoveryCodes.has(error?.code)){rejectInvalidRecovery();return;}throw containReauthenticationRequestError(error);}
+  try{check(await api.auth.reauthenticate());}catch(error){if(ticket!==generation||!recovery)return;if(invalidReauthenticationRecoveryCodes.has(error?.code)){rejectInvalidRecovery();return;}throw containReauthenticationRequestError(error);}
+  if(ticket!==generation||!recovery)return;
   el('recoveryNonce').focus();message('Novo código de verificação solicitado. Aguarde o e-mail antes de continuar.');
 });};
 el('cancelRecovery').onclick=()=>{if(el('cancelRecovery').disabled)return;const ticket=generation;busy('cancelRecovery',async()=>{
