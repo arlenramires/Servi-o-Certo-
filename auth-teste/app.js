@@ -845,8 +845,8 @@ el('cancelRecovery').onclick=()=>{if(el('cancelRecovery').disabled)return;const 
     history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Recuperação cancelada. Entre para continuar.');
   }catch(error){if(recovery&&generation===ticket)throw error;}
 });};
-el('logout').onclick=()=>{if(el('logout').disabled)return;const accountId=user?.id;busy('logout',async()=>{
-  try{check(await api.auth.signOut({scope:'local'}));recovery=false;await loadAccount(null);message('Sessão encerrada.');}
+el('logout').onclick=()=>{if(el('logout').disabled)return;const accountId=user?.id,ticket=generation;busy('logout',async()=>{
+  try{check(await api.auth.signOut({scope:'local'}));if(generation>ticket+1)return;recovery=false;await loadAccount(null);if(generation>ticket+2)return;message('Sessão encerrada.');}
   catch(error){if(user?.id===accountId)throw error;}
 });};
 el('refreshApplications').onclick=()=>{if(el('refreshApplications').disabled)return;busy('refreshApplications',async()=>{
