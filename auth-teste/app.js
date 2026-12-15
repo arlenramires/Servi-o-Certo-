@@ -841,8 +841,8 @@ el('resendRecoveryNonce').onclick=()=>{if(el('resendRecoveryNonce').disabled)ret
   el('recoveryNonce').focus();message('Novo código de verificação solicitado. Aguarde o e-mail antes de continuar.');
 });};
 el('cancelRecovery').onclick=()=>{if(el('cancelRecovery').disabled)return;const ticket=generation;busy('cancelRecovery',async()=>{
-  try{check(await api.auth.signOut({scope:'local'}));recovery=false;
-    history.replaceState(null,'',authCallbackUrl());await loadAccount(null);message('Recuperação cancelada. Entre para continuar.');
+  try{check(await api.auth.signOut({scope:'local'}));if(generation>ticket+1)return;recovery=false;
+    history.replaceState(null,'',authCallbackUrl());await loadAccount(null);if(generation>ticket+2)return;message('Recuperação cancelada. Entre para continuar.');
   }catch(error){if(recovery&&generation===ticket)throw error;}
 });};
 el('logout').onclick=()=>{if(el('logout').disabled)return;const accountId=user?.id,ticket=generation;busy('logout',async()=>{
