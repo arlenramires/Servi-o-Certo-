@@ -634,8 +634,8 @@ async function refresh(ticket=generation) {
 async function openConversation(request) {
   if(conversationLoads.has(request.id))return;
   conversationLoads.add(request.id);
+  const ticket=generation, accountId=user.id, conversationTicket=++conversationGeneration;
   try {
-    const ticket=generation, accountId=user.id, conversationTicket=++conversationGeneration;
     if(selected?.id!==request.id){
       for(const id of ['message','quoteAmount','quoteDescription'])el(id).value='';
       el('conversation').hidden=true;
@@ -662,6 +662,9 @@ async function openConversation(request) {
     await execution.load(request);
     await extras.load(request);
     await disputes.load(request);
+  } catch(error) {
+    if(ticket!==generation||user?.id!==accountId||conversationTicket!==conversationGeneration)return;
+    throw error;
   } finally { conversationLoads.delete(request.id); }
 }
 function renderQuotes(request,quotes,decisions) {

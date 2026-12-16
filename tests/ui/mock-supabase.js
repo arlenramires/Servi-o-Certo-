@@ -55,6 +55,7 @@ export function createClient(){return {
   rpc:async(name,args)=>{
     state.calls.push({rpc:name,args});
     if(name==='mark_conversation_read'&&state.delayMarkConversationRead)await state.delayMarkConversationRead;
+    if(name==='mark_conversation_read'&&state.markConversationReadError)return {data:null,error:state.markConversationReadError};
     if(name==='set_provider_availability'&&state.delaySetProviderAvailability)await state.delaySetProviderAvailability;
     if(name==='accept_request'&&state.delayAcceptRequest)await state.delayAcceptRequest;
     if(name==='decline_request'&&state.delayDeclineRequest)await state.delayDeclineRequest;
